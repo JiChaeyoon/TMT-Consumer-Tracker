@@ -757,6 +757,7 @@ const IND = [
     // Google Search: games in company order (NC, Krafton, Pearl Abyss, Shift Up); gtOff = far above the rest, so off until clicked in the legend
     gtOrder: ['AION 2','Throne and Liberty','Guild Wars 2','Lineage M','Lineage W','Lineage 2M','PUBG: Battlegrounds','PUBG Mobile','inZOI','Subnautica 2','Subnautica','Subnautica: Below Zero','Eternal Return','Last Epoch','Dinkum','MIMESIS','Black Desert Online','Crimson Desert','Black Desert Mobile','Stellar Blade','Goddess of Victory: Nikke'],
     gtOff: ['PUBG: Battlegrounds','PUBG Mobile'],
+    gtHide: ['Subnautica: Below Zero','Last Epoch','Dinkum','MIMESIS'], // small games left off the screen (still collected)
     sx: [], sxPanel: '', sxHint: ''},
   // Coupang is listed in New York: its results come from the SEC (US$), and it has no Stocks page
   {id: 'net', hash: 'internet', name: 'Internet', file: 'Internet_', dir: 'data/net/', secs: ['kosis','krx','dart','search'], ko: ['no','nr','nx','np','na'],
@@ -1675,6 +1676,7 @@ function gtBuild(){
       files.push(q.file); return true;
     };
     for (let n = -1; left.length && left.length !== n;){ n = left.length; left.splice(0).forEach(q => { if (!add1(q)) left.push(q); }); }
+    if (ind.gtHide) for (let i = series.length - 1; i >= 0; i--) if (ind.gtHide.includes(series[i].name)) series.splice(i, 1);
     if (files.length > 1){
       const off = ind.gtOff || [], top = Math.max(0, ...series.filter(s => !off.includes(s.name)).flatMap(s => s.v.filter(v => v !== null)));
       if (top > 0) series.forEach(s => { if (ind.gtOff) s.k *= 100 / top; else s.k = 1; s.v = s.v.map(v => v === null ? null : Math.round(v * 1e5 / top) / 1e3); }); // with a picker the screen scales again, so keep more digits
@@ -3463,7 +3465,10 @@ function gmMonths(id){
 }
 const gmChg = (M, m, n) => { const a = M.get(m), b = M.get(gmBack(m, n)); return a && b && !a.part && !b.part && a.avg !== null && b.avg ? pctChg(a.avg, b.avg) : null; };
 // for now only the games of these four companies are shown (2026-12-25); the others are still collected, so adding a company here brings its games back without a gap
-const GM_COS = ['NC', 'Krafton', 'Pearl Abyss', 'Shift Up'], gmShow = list => list.filter(g => GM_COS.includes(g[2]));
+// Games left off the screens (still collected, so they can come back): small ones, at the user's wish of 2026-12-30.
+// Steam: under 1,000 players on average (Subnautica: Below Zero, Dinkum, Last Epoch, MIMESIS, Guild Wars Reforged). App Store: Krafton games that never reach a top 100.
+const GM_HIDE = new Set(['848450', '899770', '1062520', '2827200', '29720', 'newstate', 'cricket', 'astro', 'subm', 'subzm', 'ronin', 'rtv2', 'rtve']);
+const GM_COS = ['NC', 'Krafton', 'Pearl Abyss', 'Shift Up'], gmShow = list => list.filter(g => GM_COS.includes(g[2]) && !GM_HIDE.has(g[0]));
 const gmByCo = rows => rows.map((r, i) => [r, i]).sort((a, b) => GM_COS.indexOf(a[0][2]) - GM_COS.indexOf(b[0][2]) || a[1] - b[1]).map(x => x[0]); // company order first; inside a company the order the rows came in
 const gmSrcs = () => 'Steam' + (Object.keys(GM.sdb).length ? '; daily history from SteamDB' : '') + (Object.keys(GM.steam.hist || {}).length ? '; monthly history from SteamCharts' : '');
 function gmPlayers(){
