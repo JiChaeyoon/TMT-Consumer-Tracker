@@ -693,6 +693,12 @@ def build(name, code, stock):
             for k in [k for k in d if ':' in k and k.split(':')[1] in NAMES]: g, n = k.split(':')[:2]; d[f'{g}:{NAMES[n]}'] = d.pop(k)
     if name == 'KT': kt_cloud(rep, per)
     mend_parts(per, ('seg:',) if name == 'Kakao' else ())  # Kakao files each segment's sales before internal sales, and no line for the internal sales: shown as filed, so they add up to more than revenue
+    for d in per.values():  # a region table with only Korea and abroad repeats the domestic / export lines: shown once
+        geo = [k for k in d if k.startswith('geo:')]
+        dx = sorted(v for k, v in d.items() if k.startswith('dx:'))
+        if set(geo) == {'geo:CountryOfDomicile', 'geo:ForeignCountries'} and len(dx) == 2 and all(abs(a - b) <= 0.02 for a, b in zip(sorted(d[k] for k in geo), dx)):
+            for k in geo: del d[k]
+    segs = [x for x in segs if not x['key'].startswith('geo:') or any(x['key'] in d for d in per.values())]
     found = self_check(name, per, rep)
     blank = blanks(name, per)
     more = {'calc': {p: RESTATED[(name, p)][1] for p in again}, 'newbasis': NEW_BASIS[name]} if name in NEW_BASIS else {}  # calc: quarters worked out from restated figures
@@ -897,6 +903,10 @@ def net_parts(name, rep, facts, P, segs):
         rev = (e['rev'][0] if k in 'A1' else e['rev'][1]) / 1e9
         d = read(facts.get((y, k), []), y, k); later = read(facts.get((y + 1, k), []), y, k) if name != 'Kakao' or k == 'A' or ('Kakao', f'{y}Q1') in RESTATED else {}
         d = {**{g: v for g, v in later.items() if g not in d}, **d}
+        if name == 'Naver' and 'seg' not in d:  # 2020-22: the segment table of the notes (the statements data carries no segments for those reports)
+            KO = {'서치플랫폼': 'SearchPlatform', '커머스': 'Commerce', '핀테크': 'Fintech', '콘텐츠': 'Contents', '클라우드': 'Cloud'}
+            for kind, x, _ in docs.notes(DOCS.get(e['rcept_no']) or [], rev * 1e9, None):
+                if kind == 'seg' and set(x) == set(KO): d['seg'] = {KO[m]: v / 1e9 for m, v in x.items()}; break
         Y[(y, k)] = {g: v for g, v in d.items() if (name == 'Kakao' and g == 'seg') or abs(sum(v.values()) - rev) <= 0.002 * rev}
     for g in ('seg', 'geo', 'new'):
         grp = 'seg' if g == 'new' else g
