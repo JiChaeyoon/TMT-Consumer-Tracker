@@ -148,6 +148,7 @@ def sga_match(ts, target):
             if head and head < len(rows) - 6 and any(near(rows[head][1] * u, target) for u in (1, 1000, 1000000)):  # one table from revenue to operating profit (Devsisters): the lines below "operating expenses"
                 rows = [rows[head]] + [r for r in rows[head + 1:] if not re.match('영업(손익|이익|손실)', r[0])]
             tot = [v for l, v in rows if S_TOT.search(l)]; items = [(l, v) for l, v in rows if not S_TOT.search(l)]
+            if not tot and len(items) > 6 and items[-1][1] and abs(sum(v for _, v in items[:-1]) - items[-1][1]) <= abs(items[-1][1]) * 0.0005: tot = [items.pop()[1]]  # a total under a misspelt name (SM 2024: 판배비와관리비)
             for u in (1, 1000, 1000000):
                 if any(abs(x - target) <= max(abs(target) * (0.006 if NET else 0.001), 2 * u) for x in [x * u for x in tot] + [sum(v for _, v in items) * u]):
                     out = collections.OrderedDict()
@@ -184,7 +185,10 @@ def rev_tables(ts, T):
                     nums = tuple(r[min(fn, c):])
                     if rows and rows[-1][2] == nums and v != 0 and rows[-1][0][:1] == labs[:1]: continue  # one merged cell repeated on several rows
                     rows.append((labs, v * u, nums))
-                if not any(abs(v - T) <= max(abs(T) * 0.0005, 1.5 * u) for _, v, _ in rows): continue
+                for l, v, _ in rows:  # a segment's own total, named after the segment (LG U+: ㈜LG유플러스 부문 합계): marked as a total
+                    if len(l) > 1 and l[-1].startswith(l[0]) and re.search('(합계|소계)$', l[-1]): l.append('소계')
+                tot = [v for l, v, _ in rows if l and R_TOT.match(l[0])]  # no grand total, only a total for domestic and one for export (APR 2022)
+                if not any(abs(v - T) <= max(abs(T) * 0.0005, 1.5 * u) for _, v, _ in rows) and not (len(tot) >= 2 and abs(sum(tot) - T) <= max(abs(T) * 0.0005, 1.5 * u)): continue
                 leaf = [(l, v) for l, v, _ in rows if l and not any(R_TOT.match(x) or KMED and x.endswith('소계') for x in l)]  # "제품 소계" (PharmaResearch to 2018)
                 if len(leaf) >= 2 and abs(sum(v for _, v in leaf) - T) <= abs(T) * 0.005: out.append(leaf); done = True
                 break
@@ -192,7 +196,7 @@ def rev_tables(ts, T):
     return out
 
 ADJ = re.compile(r'연결조정|내부거래|조정')
-SEG_ALIAS = [(r'MC\(MassCosmetic\)|DB\(DailyBeauty\)|헤어앤뷰티|Hair&Beauty', '데일리뷰티'), (r'^화장품사업(부문)?$', '화장품'), (r'^(전문의약품|제약)$', '제약'),
+SEG_ALIAS = [(r'LG유플러스', 'LG U+'), (r'헬로비전', 'LG HelloVision'), (r'^단말기판매', '단말기판매'), (r'MC\(MassCosmetic\)|DB\(DailyBeauty\)|헤어앤뷰티|Hair&Beauty', '데일리뷰티'), (r'^화장품사업(부문)?$', '화장품'), (r'^(전문의약품|제약)$', '제약'),
     (r'^(식품|H&B)$', '식품·H&B'), (r'^(기초|기초화장품)$', '기초'), (r'^(색조|색조화장품)$', '색조'), (r'^etc$', '기타'), (r'^Beauty$', '뷰티'), (r'^화장품/뷰티$', '화장품·뷰티'), (r'^패션$', 'Fashion'), (r'^HB&B$', '식품·H&B'), (r'^임대(/기타)?$', '임대·기타'), (r'연결조정.*', '연결조정')]
 def alias(x):
     for rx, a in SEG_ALIAS:
@@ -212,7 +216,8 @@ if KPOP:  # K-Pop agencies. HYBE, YG and JYP renamed lines; without one name, Q4
         '콘텐츠': 'Content', '광고,출연료': 'Ads & appearances', '팬클럽등기타': 'Fan club & other', '엔터테인먼트': 'Entertainment',
         '매니지먼트': 'Artist management', '매니지먼트사업': 'Artist management', '콘서트': 'Concerts', '출연료': 'Appearance fees', '광고': 'Advertising', '광고사업': 'Advertising', '여행': 'Travel',
         '상제품': 'Goods (albums, merchandise)', '기타사업': 'Other', '음악서비스': 'Music services', '방송제작': 'TV production', 'MD': 'Merchandise'}
-EN.update({'상품매출': 'Merchandise sales', 'PDRN군': 'PDRN group', '기타매출': 'Other sales', '의료기기': 'Medical devices', '의약품': 'Pharmaceuticals', '소모품': 'Consumables', '클래시스(CLASSYS)': 'Classys', '클래시스(CLASSYS)브랜드': 'Classys brand', '클루덤(Cluederm)': 'Cluederm', '클루덤(Cluederm)브랜드': 'Cluederm brand', '화장품및개인용미용기기': 'Cosmetics and personal beauty devices'})
+EN.update({'LG U+': 'LG U+', 'LG HelloVision': 'LG HelloVision', '통신및기타매출': 'Telecom and other revenue', '단말기판매': 'Handset sales', '상제품매출액': 'Merchandise and product sales', '용역매출액': 'Service revenue', '음악서비스매출액': 'Music service revenue', '방송제작매출액': 'Broadcast production revenue', '공연매출액': 'Concert revenue', '광고사업매출액': 'Advertising revenue', '펌프형용기': 'Pump containers', '튜브형용기': 'Tube containers', '견본품': 'Samples', '미용의료기기': 'Aesthetic medical devices', '장비': 'Equipment', '구이루다품목(피흡수합병법인)': 'Former Iruda products (merged company)', '의료기기(해외)': 'Medical devices (overseas)', '의료기기(국내)': 'Medical devices (Korea)', '대리점등': 'Distributors and others', '대리점등(대리점,딜러)': 'Distributors and others (agents, dealers)', '직판(자사몰,장비직영)': 'Direct sales (own online store, equipment)', '직판(일본및브라질)': 'Direct sales (Japan and Brazil)', '직판(일본및남미)': 'Direct sales (Japan and South America)', '홈케어': 'Home care', '국내외온오프라인': 'Online and offline, Korea and overseas', '임대': 'Rental', '국내외': 'Korea and overseas', '상품매출': 'Merchandise sales', 'PDRN군': 'PDRN group', '기타매출': 'Other sales', '의료기기': 'Medical devices', '의약품': 'Pharmaceuticals', '소모품': 'Consumables', '클래시스(CLASSYS)': 'Classys', '클래시스(CLASSYS)브랜드': 'Classys brand', '클루덤(Cluederm)': 'Cluederm', '클루덤(Cluederm)브랜드': 'Cluederm brand', '화장품및개인용미용기기': 'Cosmetics and personal beauty devices'})
+for k, v in {'상품매출': 'Merchandise sales', 'PDRN군': 'PDRN group', '기타매출': 'Other sales', '의료기기': 'Medical devices', '의약품': 'Pharmaceuticals', '소모품': 'Consumables', '클래시스(CLASSYS)': 'Classys', '클래시스(CLASSYS)브랜드': 'Classys brand', '클루덤(Cluederm)': 'Cluederm', '클루덤(Cluederm)브랜드': 'Cluederm brand', '화장품및개인용미용기기': 'Cosmetics and personal beauty devices'}.items(): EN.setdefault(k, v)
 en = lambda parts: ': '.join(EN.get(p, p) for p in parts)
 
 KGAME = os.environ.get('INDUSTRY', '').strip() == 'kgame'
@@ -271,7 +276,7 @@ def rev_groups(ts, T):
                     d[key] = d.get(key, 0) + v
                 res['dx'] = d
             continue
-        if any(CHAN.search(x) for l, _ in leaf for x in l):
+        if sum(any(CHAN.search(x) for x in l) for l, _ in leaf) >= 2:  # one line that happens to hold such a word is not a channel table (SKT: 온라인정보제공업)
             if 'ch' not in res: res['ch'] = {tuple(l): v for l, v in leaf}
             continue
         if 'prod' in res: continue
@@ -452,6 +457,12 @@ def notes(ts, T, OP):
             n = min(next((i for i, x in enumerate(r) if val(x) is not None and re.search(r'\d', x)), len(r)) for r in body)  # label columns
             short = min((nz(r[0]) for r in body), key=len)  # the total line says the same plus 합계 (KT 2026: 부문의 합계 / 부문의 합계 합계)
             g = [[('합계' if nz(r[0]) != short else next((x for x in r[:n][::-1] if ADJW.search(x)), r[n - 1]))] + r[n:] if r in body else r[n - 1:] for r in g]  # an elimination line is named in an earlier cell (KT 2026: 부문간 제거한 금액 | 부문 합계)
+        elif len(body) >= 4 and all(len(r) > 2 and val(r[1]) is None and nz(r[0]) for r in body) and len({nz(r[0]) for r in body}) < len(body) and all(nz(r[1]) in ('국내', '해외', '국외', nz(r[0])) for r in body):  # two label columns, the first repeated (Neowiz: 게임사업 | 국내, 게임사업 | 해외): the segment is the first, lines of one segment are added up
+            g = [[r[0]] + r[2:] if r in body else r[:1] + r[2:] for r in g]; seen = {}
+            for r in [r for r in g if any(val(x) is not None and re.search(r'\d', x) for x in r)]:
+                if nz(r[0]) in seen:
+                    o = seen[nz(r[0])]; o[1:] = [x if val(x) is None or val(y) is None else str(val(x) + val(y)) for x, y in zip(o[1:], r[1:])]; g.remove(r)
+                else: seen[nz(r[0])] = r
         for u in (1, 1000, 1000000):
             V = [[(val(x) * u if val(x) is not None and re.search(r'\d', x) or val(x) == 0 and x.strip() in '-–—' else None) if val(x) is not None else None for x in r] for r in g]
             cells = [(i, c) for i, r in enumerate(V) for c, v in enumerate(r) if v is not None and v != 0 and near(v, T, u)]
@@ -499,6 +510,7 @@ def notes(ts, T, OP):
             d, op = res
             if op is not None and (not OP or abs(sum(op.values()) - OP) > max(abs(OP) * 0.01, 2e6)): op = None
             real = [k for k in d if not ADJW.search(k)]
+            if set(real) <= {'국내', '수출', '내수', '해외', '국외'} and set(real) & {'수출', '내수'} or any(re.search('외부고객|내부고객', k) for k in real): continue  # domestic / export is read from the business section; sales to outside and inside customers are not segments (LG U+)
             kind = 'geo' if '지역' in t['c'] or sum(bool(GEOW.match(k)) for k in real) >= max(2, len(real) - 1) else 'seg'
             if kind == 'geo' and any(re.search('^(상품|제품)', k) for k in d): continue  # goods / products, not regions
             if only and (kind != 'geo' or sum(bool(GEOW.match(k)) for k in real) < len(real)): continue
@@ -512,7 +524,7 @@ N_KEYS = {'seg': [(r'조정|제거|내부거래|합계$', ['Adjustment']), (r'^�
           'geo': [(r'조정|제거|내부거래|합계$|^중단영업', ['Adjustment']), (r'^(미주|북미|아메리카).*유럽', ['AmericaEurope']), (r'^온라인', ['OnlineSales']), (r'^(한국|국내|대한민국|본사소재지)', ['CountryOfDomicile']), (r'^(국외|해외|외국|수출)', ['ForeignCountries']), (r'^아시아', ['Asia']),
                   (r'^북미', ['NorthAmerica']), (r'^중국', ['CN']), (r'^(미국|미주)', ['US']), (r'^유럽', ['Europe']), (r'^일본', ['JP']), (r'^러시아', ['RU']), (r'^홍콩', ['HK']),
                   (r'^싱가', ['SG']), (r'^대만', ['TW']), (r'^캐나다', ['Canada']), (r'^프랑스', ['France']), (r'^기타', ['AllOtherGeographicalAreas'])]}
-N_EN = {'베트남': 'Vietnam', '상품': 'Merchandise', '제품': 'Finished goods', '금융': 'Finance', 'AmericaEurope': 'Americas & Europe', 'NotByRegion': 'Other revenue (not split by region)', 'OnlineSales': 'Online (not split by region)', 'Adjustment': 'Consolidation adjustment', 'Cosmetics': 'Cosmetics', 'Cosmetic': 'Cosmetic', 'HairAndBeauty': 'Hair & Beauty', 'MedicalItem': 'Medical Item', 'FoodService': 'Food Service',
+N_EN = {'독일': 'Germany', '임대사업': 'Rental', '영화,드라마등의VFX및VR,AR등특수영상제작': 'VFX and special video production for films and dramas', '방송드라마,영화및예능프로그램등의제작,방영및유통': 'Production and distribution of dramas, films and shows', '베트남': 'Vietnam', '상품': 'Merchandise', '제품': 'Finished goods', '금융': 'Finance', 'AmericaEurope': 'Americas & Europe', 'NotByRegion': 'Other revenue (not split by region)', 'OnlineSales': 'Online (not split by region)', 'Adjustment': 'Consolidation adjustment', 'Cosmetics': 'Cosmetics', 'Cosmetic': 'Cosmetic', 'HairAndBeauty': 'Hair & Beauty', 'MedicalItem': 'Medical Item', 'FoodService': 'Food Service',
         'Packaging': 'Packaging', 'Fashion': 'Fashion', 'BabyCare': 'Baby care', 'PhotoBooth': 'Photo booths', 'Other': 'Other', 'CountryOfDomicile': 'Korea', 'ForeignCountries': 'Foreign Countries',
         'Asia': 'Asia', 'NorthAmerica': 'North America', 'CN': 'China', 'US': 'US', 'Europe': 'Europe', 'JP': 'Japan', 'RU': 'Russia', 'HK': 'Hong Kong', 'SG': 'Singapore', 'TW': 'Taiwan',
         'Canada': 'Canada', 'France': 'France', 'AllOtherGeographicalAreas': 'Other'}
@@ -565,6 +577,11 @@ def note_groups(ts, T, OP, have):
             nd = collections.OrderedDict()
             for l, v in d.items(): k = n_key('geo', l, have); nd[k] = nd.get(k, 0) + v
             nd['NotByRegion'] = rest; res['geo'] = (nd, None); break
+        for leaf in rev_tables(ts, T - rest) if 'geo' not in res else ():  # the same in the business section (Pearl Abyss to 2024)
+            if sum(bool(GEOW.match(l[-1])) for l, _ in leaf) < 3 or len(leaf) > 8: continue
+            nd = collections.OrderedDict()
+            for l, v in leaf: k = n_key('geo', l[-1], have); nd[k] = nd.get(k, 0) + v
+            nd['NotByRegion'] = rest; res['geo'] = (nd, None); break
     return res
 
 def nine_months(ts, rev, opex):
@@ -572,6 +589,7 @@ def nine_months(ts, rev, opex):
     out = {f'geo:{k}': v for k, v in note_groups(ts, rev, None, ()).get('geo', ({},))[0].items()}
     m = sga_match(ts, opex) or {}
     for l, v in m.items(): out[f'sga:{s_cat(l)}'] = out.get(f'sga:{s_cat(l)}', 0) + v
+    for l, v in m.items(): out[f'sgaf:{s_lab(l)}'] = out.get(f'sgaf:{s_lab(l)}', 0) + v  # the same lines under the names as filed
     return out
 
 LESS = re.compile(r'조정|제거|내부|Adjustment|Eliminat')  # lines that are deductions by nature
@@ -602,7 +620,7 @@ def add(P, rep, cache, have=()):
         if not d: return d
         size = abs(sum(d.values())) or 1
         moved = [k for k, v in d.items() if k not in ('bad', 'sbc', 'other') and not re.search('대손|주식보상|주식기준보상|환입', k) and (k not in a and abs(v) > 0.002 * size or v < -0.01 * size)]
-        if not fold: return None if moved or set(a) != set(b) and sum(abs(v) for k, v in d.items() if k not in a or k not in b) > 0.002 * size else d
+        if not fold: return collections.OrderedDict((k, v) for k, v in d.items() if k in a and k in b and (v >= 0 or re.search('대손|주식보상|주식기준보상|환입|충당|평가손실', k)))  # lines as filed: the ones named the same in both reports; a line that only one report has, or that comes out negative, stays blank
         if sum(abs(d[k]) for k in moved) > 0.05 * size: return None
         for k in moved: d['other'] = d.get('other', 0) + d.pop(k)  # a small one goes to "other"
         return d
@@ -628,7 +646,10 @@ def add(P, rep, cache, have=()):
                 if cum.get(k) is None and q.get(k) and cum.get(prev):
                     cum[k] = collections.OrderedDict((c, q[k].get(c, 0) + cum[prev].get(c, 0)) for c in list(cum[prev]) + [c for c in q[k] if c not in cum[prev]])
             q['4'] = sga_diff(cum.get('A'), cum.get('3'), kind == 'sga')
-            for k in '1234': put(f'{y}Q{k}', kind, q.get(k), P.get(f'{y}Q{k}', {}).get('sga'), 0.002)
+            for k in '1234':
+                if kind == 'sgaf' and k != '1' and q.get(k) and f'{y}Q{k}' in P and cum.get('A' if k == '4' else k) and cum.get(str(int(k) - 1)):  # both reports' tables add up to SG&A, so each line's difference stands by itself
+                    for x, v in q[k].items(): P[f'{y}Q{k}'][f'sgaf:{x}'] = v
+                else: put(f'{y}Q{k}', kind, q.get(k), P.get(f'{y}Q{k}', {}).get('sga'), 0.002)
             put(f'{y}FY', kind, cum.get('A'), P.get(f'{y}FY', {}).get('sga'), 0.002)
         # revenue breakdowns: the business section gives the year to date, so a quarter = this report minus the previous one
         G, GQ = {}, {}  # GQ: domestic / export of the three months alone, where the half-year or nine-month report gives the quarter and not the year to date (PharmaResearch 2Q23, Hugel 2Q18)
@@ -686,12 +707,12 @@ def add(P, rep, cache, have=()):
                     for key, v in o.items(): P[p][f'{grp}:{key}:op'] = v
     # a line seen in fewer than 4 periods is a one-off layout: drop that breakdown for those periods so the rows stay comparable
     # (K-Pop: a line in both of the newest two quarters is a new layout, not a one-off; JYP shows merchandise on its own since 2026)
-    newest = sorted(p for p in P if 'Q' in p)[-2:]; lastfy = max((p for p in P if p.endswith('FY')), default=None)  # what the newest annual report gives is shown even if it is the first year
+    newest = sorted(p for p in P if 'Q' in p)[-2:]; recent = str(int(max(P)[:4]) - 5)  # the last five years are shown line by line as filed, so nothing is dropped there (Hugel 2026 and Classys 2025 changed their product lines for three quarters)
     for grp, _ in GROUPS:
         n = collections.Counter(k for d in P.values() for k in d if k.startswith(grp + ':'))
         kept = {k for k in n if (KPOP or KGAME) and all(k in P[p] for p in newest)}
         for p, d in P.items():
-            if p != lastfy and any(n[k] < 4 and k not in kept for k in d if k.startswith(grp + ':')):
+            if p < recent and any(n[k] < 4 and k not in kept for k in d if k.startswith(grp + ':')):
                 for k in [k for k in d if k.startswith(grp + ':')]: del d[k]
     if KGAME:
         if any(k.startswith('prod:') for d in P.values() for k in d): entries[:] = [e for e in entries if e['group'] != 'prod']
@@ -708,7 +729,7 @@ def add(P, rep, cache, have=()):
         for p, g in nper:
             if g != grp: continue
             ks = [k for k in P[p] if k.startswith(grp + ':')]
-            if p != lastfy and any(n[base(k)] < 3 and not all(base(k) in P[q] for q in newest) for k in ks):
+            if p < recent and any(n[base(k)] < 3 and not all(base(k) in P[q] for q in newest) for k in ks):
                 for k in ks: del P[p][k]
             else: ndone.update(base(k) for k in ks)
     if KGAME: entries[:] = [e for e in entries if any(e['key'] in d for d in P.values())]
