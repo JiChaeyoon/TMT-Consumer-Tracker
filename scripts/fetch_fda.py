@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'kmed', 'fda.json')
 API = 'https://api.fda.gov/'
-# name on the site, 1 = company tracked on the site (0 = Korean peer), names searched in FDA's applicant / sponsor field
+# name on the site, 1 = company tracked on the site (0 = Korean peer; the page lists both together), names searched in FDA's applicant / sponsor field
 COS = [
     ['PharmaResearch', 1, ['pharmaresearch']],
     ['Classys', 1, ['classys']],
