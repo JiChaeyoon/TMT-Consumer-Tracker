@@ -621,7 +621,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
         <div class="bar"><div class="seg" id="kFR"></div></div>
         <div class="legend" id="kFLeg" hidden></div>
         <div class="fig" id="kFFig"><svg></svg><div class="nodata" hidden></div><div class="tip"></div></div>
-        <div class="note">Start of period = 100. Dashed lines are the KOSPI and KOSDAQ indices.</div>
+        <div class="note">Start of period = 100. Dashed lines are the KOSPI and KOSDAQ indices. Click a name to switch its line off or on.</div>
       </div>
       <div id="kx-ks" hidden>
         <div class="scroll"><table id="kSTable"></table></div>
@@ -870,6 +870,7 @@ function stLoad(){
   if (!st.v3){ Object.assign(st, first, ind.view.gtG ? {gtG: ind.view.gtG} : {}); st.v3 = 1; } // the same once for views saved before
   if (!st.kMa) st.kMa = {20: 1, 60: 1};
   if (!Array.isArray(st.kF)) st.kF = KX_COS.map(c => c.code);
+  if (!Array.isArray(st.kFX)) st.kFX = [];
   const s = store.json(K('ch2_sel'), null);
   sel = s && Array.isArray(s.hs) && Array.isArray(s.cn) ? s : JSON.parse(JSON.stringify(ind.sel));
   custom = Object.assign({hs: [], cn: []}, store.json(K('ch2_custom'), {}));
@@ -2194,13 +2195,49 @@ function stickyFit(tb, toEnd){
     if (sc.scrollWidth > sc.clientWidth + 1){
       const sw = hs[0].getBoundingClientRect().width, avail = sc.clientWidth - sw; let sum = 0;
       for (let i = hs.length - 1; i > 0; i--){ const w = hs[i].getBoundingClientRect().width; if (sum + w > avail) break; sum += w; }
-      const extra = Math.floor(avail - sum); if (extra > 0) h0.style.minWidth = h0.style.width = (sw + extra) + 'px';
+      const extra = Math.floor(avail - sum); if (extra > 0){ h0.style.minWidth = h0.style.width = (sw + extra) + 'px'; if (tb.evW) tb.style.minWidth = (tb.evW + extra) + 'px'; } // keeps the even columns (evenCols) at their width
     }
     sc.scrollLeft = toEnd ? sc.scrollWidth : 0;
   });
 }
 const stickyRo = new ResizeObserver(es => es.forEach(e => { const tb = e.target.querySelector('table'); if (tb && tb.offsetParent) stickyFit(tb, e.target.scrollLeft > 0 || tb.id === 'isTable'); }));
 ['isTable','raTable'].forEach(id => stickyRo.observe($(id).parentElement));
+// Every table: its number columns (right-aligned, not the first) get one width, so companies and periods are evenly spaced.
+// A table wider than the card scrolls: its columns take the widest one's width when they are alike (periods), and the
+// usual (median) width when a few are much wider, which then keep their own. Where one shared width would make a table
+// scroll that fits as it is, the columns that need more keep their own width and the rest share the widest that fits.
+const EV_MIN = 72, EV_MAX = 200, evSeen = new WeakSet();
+const evenOff = tb => { tb.querySelectorAll(':scope > colgroup.ev').forEach(c => c.remove()); tb.style.minWidth = ''; tb.evW = 0; };
+function evenCols(tb){
+  const sc = tb.parentElement; if (!tb.offsetParent || !sc) return;
+  evenOff(tb);
+  const rows = [...tb.rows], n = Math.max(0, ...rows.map(r => [...r.cells].reduce((a, c) => a + c.colSpan, 0)));
+  const full = rows.filter(r => r.cells.length === n), hr = full[0]; if (!hr || n < 3) return;
+  const br = full.find(r => r.parentElement.tagName === 'TBODY' && !r.classList.contains('g') && !r.classList.contains('grp')) || hr;
+  const h0 = hr.cells[0], keep = [h0.style.width, h0.style.minWidth]; h0.style.width = h0.style.minWidth = ''; tb.style.width = 'auto';
+  const w = [...hr.cells].map(c => Math.ceil(c.getBoundingClientRect().width)), num = [...br.cells].map((c, i) => i > 0 && /right|end/.test(getComputedStyle(c).textAlign));
+  tb.style.width = ''; [h0.style.width, h0.style.minWidth] = keep;
+  const ix = w.map((_, i) => i).filter(i => num[i]); if (ix.length < 2) return;
+  const rest = w.reduce((a, x, i) => a + (num[i] ? 0 : x), 0), room = sc.clientWidth - rest, top = Math.max(EV_MIN, ...ix.map(i => w[i]));
+  const sum = c => ix.reduce((a, i) => a + Math.max(w[i], c), 0);
+  const mid = Math.max(EV_MIN, ix.map(i => w[i]).sort((a, b) => a - b)[ix.length >> 1]);
+  let each = top <= mid * 1.2 ? top : mid;
+  if (sum(top) <= room) each = Math.max(top, Math.min(EV_MAX, Math.floor(room / ix.length)));
+  else if (sum(0) <= room){ let lo = 0, hi = top; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (sum(m) <= room) lo = m; else hi = m; } each = lo; }
+  const cg = document.createElement('colgroup'); cg.className = 'ev';
+  cg.innerHTML = w.map((x, i) => num[i] ? `<col style="width:${Math.max(x, each)}px">` : '<col>').join('');
+  tb.prepend(cg); tb.style.minWidth = (tb.evW = rest + sum(each)) + 'px';
+}
+const evOk = tb => !tb.classList.contains('htab') && !tb.classList.contains('kt') && !tb.classList.contains('txt');
+const evRo = new ResizeObserver(es => es.forEach(e => { const tb = e.target.querySelector(':scope > table'); if (tb && evOk(tb)) evenCols(tb); }));
+new MutationObserver(ms => {
+  const T = new Set();
+  ms.forEach(m => { const own = n => n.nodeType === 1 && n.matches('colgroup.ev');
+    if ([...m.addedNodes, ...m.removedNodes].every(own) && (m.addedNodes.length || m.removedNodes.length)) return; // our own change
+    const t = m.target.nodeType === 1 && m.target.closest('table'); if (t) T.add(t);
+    m.addedNodes.forEach(n => { if (n.nodeType === 1) n.querySelectorAll('table').forEach(x => T.add(x)); }); });
+  T.forEach(tb => { if (!evOk(tb)) return evenOff(tb); if (!evSeen.has(tb.parentElement)){ evSeen.add(tb.parentElement); evRo.observe(tb.parentElement); } evenCols(tb); });
+}).observe(document.querySelector('main'), {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
 /* ---------- DART: ratios (company comparison) ---------- */
 // Every ratio comes from data/dart.json (interest paid from data/dart_full.json). TTM = last four quarters
 // (annual view: the year itself). Balance-sheet averages = (start + end of those 12 months) / 2.
@@ -2645,15 +2682,15 @@ function kxCandle(){
 function kxPerf(){
   const seg = $('kFR'); fix('kFR', KX_FRG.map(r => r[0])); seg.innerHTML = segHtml(KX_FRG.map(r => [r[0], r[0]]), st.kFR);
   $('kFChips').innerHTML = KX_COS.map((c, i) => `<button type="button" data-c="${c.code}" style="--c:${coColor(c.k, KX_CLR[i])}" class="${st.kF.includes(c.code) ? 'on' : ''}"><i></i>${esc(c.k)}</button>`).join('')
-    + KX_IDX.map((x, i) => `<button type="button" class="on" disabled style="--c:${KX_ICLR[i]}"><i></i>${x.k}</button>`).join('');
+    + KX_IDX.map((x, i) => `<button type="button" data-c="${x.k}" style="--c:${KX_ICLR[i]}" class="${st.kFX.includes(x.k) ? '' : 'on'}"><i></i>${x.k}</button>`).join('');
   kxPerfDraw();
 }
-const KX_FRG = [...KX_RG.slice(0, 3), ['YTD', 0], ['1Y', 252], ['2Y', 504], ['3Y', 756], ['4Y', 1008], ['5Y', 1260], ['All', 1e9]]; // Performance periods; YTD starts at last year's final close
+const KX_FRG = [...KX_RG.slice(0, 3), ['9M', 189], ['YTD', 0], ['1Y', 252], ['2Y', 504], ['3Y', 756], ['4Y', 1008], ['5Y', 1260], ['All', 1e9]]; // Performance periods; YTD starts at last year's final close
 function kxPerfData(){
   const days = (KX_FRG.find(r => r[0] === st.kFR) || KX_RG[3])[1], all = [...new Set([...KX_COS.flatMap(c => (KX.s[c.code] || []).map(r => r[0])), ...KX_IDX.flatMap(x => (KX.i[x.k] || []).map(r => r[0]))])].sort();
   let D; if (st.kFR === 'YTD'){ const y0 = (all[all.length - 1] || '').slice(0, 4) + '0101', j = all.findIndex(d => d >= y0); D = all.slice(Math.max(0, j - 1)); } else D = all.slice(-Math.min(all.length, days + 1));
   const d0 = D[0];
-  const ser = [...KX_COS.map((c, i) => ({k: c.k, c: coColor(c.k, KX_CLR[i]), rows: kxDaily(c.code), on: st.kF.includes(c.code)})), ...KX_IDX.map((x, i) => ({k: x.k, c: KX_ICLR[i], rows: KX.i[x.k] || [], idx: 1, on: true}))]
+  const ser = [...KX_COS.map((c, i) => ({k: c.k, c: coColor(c.k, KX_CLR[i]), rows: kxDaily(c.code), on: st.kF.includes(c.code)})), ...KX_IDX.map((x, i) => ({k: x.k, c: KX_ICLR[i], rows: KX.i[x.k] || [], idx: 1, on: !st.kFX.includes(x.k)}))]
     .filter(s => s.on).map(s => { const r = s.rows.filter(x => x[0] >= d0); if (!r.length) return null; const m = new Map(r.map(x => [x[0], x[4] / r[0][4] * 100])); return {...s, m, last: r[r.length - 1][4] / r[0][4] * 100}; }).filter(Boolean);
   return {D, ser};
 }
@@ -2662,7 +2699,7 @@ function kxPerfDraw(){
   if (!W || fig.closest('[hidden]')) return;
   const {D, ser} = kxPerfData(), N = D.length;
   $('kFLeg').innerHTML = ser.map(s => `<span><i class="ln" style="background:${s.c}"></i>${esc(s.k)}</span>`).join('');
-  if (N < 2 || !ser.length){ svg.innerHTML = ''; fig.querySelector('.nodata').hidden = false; fig.querySelector('.nodata').textContent = N < 2 ? 'No data yet — press Update.' : 'Pick a company above.'; grids.kx = null; return; }
+  if (N < 2 || !ser.length){ svg.innerHTML = ''; fig.querySelector('.nodata').hidden = false; fig.querySelector('.nodata').textContent = N < 2 ? 'No data yet — press Update.' : 'Pick a company or an index above.'; grids.kx = null; return; }
   fig.querySelector('.nodata').hidden = true;
   let mx = -Infinity, mn = Infinity; ser.forEach(s => s.m.forEach(v => { mx = Math.max(mx, v); mn = Math.min(mn, v); })); const pd = (mx - mn) * .06 || 5; mx += pd; mn -= pd;
   const Lp = 44, R = 118, T = 10, B = 24, x = i => Lp + i / (N - 1) * (W - Lp - R), y = v => T + (mx - v) / (mx - mn) * (H - T - B);
@@ -2685,7 +2722,8 @@ function kxPerfDraw(){
   grids.kx = {src: 'Financial Services Commission (data.go.kr)', file: `Stocks_performance${span(D.map(kxDate))}`, head: ['Date', ...ser.map(s => `${s.k} (start = 100)`)],
     rows: D.map(d => [kxDate(d), ...ser.map(s => { const v = s.m.get(d); return v === undefined ? null : {v, d: 1}; })])};
 }
-$('kFChips').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const c = b.dataset.c; st.kF = st.kF.includes(c) ? st.kF.filter(x => x !== c) : [...st.kF, c]; saveView(); kxPerf(); };
+$('kFChips').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const c = b.dataset.c, k = KX_IDX.some(x => x.k === c) ? 'kFX' : 'kF'; // kFX = the indices switched off
+  st[k] = st[k].includes(c) ? st[k].filter(x => x !== c) : [...st[k], c]; saveView(); kxPerf(); };
 $('kFR').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.kFR = b.dataset.v; saveView(); kxPerf(); };
 
 /* Snapshot */
@@ -3636,8 +3674,7 @@ const H_API = [
   {name: 'data.go.kr', url: 'https://www.data.go.kr', box: 'keyBox', src: [['Financial Services Commission', 'krx'], ['Korea Customs Service', 'trade'], ['Ministry of Food and Drug Safety', 'mfds']]},
   {name: 'OpenDART', url: 'https://opendart.fss.or.kr', box: 'dkeyBox', src: [['Financial Supervisory Service', 'dart']]},
   {name: 'SEC EDGAR', url: 'https://www.sec.gov/search-filings/edgar-application-programming-interfaces', box: '', src: [['US Securities and Exchange Commission (Coupang)', 'dart', 'net']]},
-  {name: 'KOSIS', url: 'https://kosis.kr/openapi/', box: 'okeyBox', src: [['Statistics Korea', 'kosis'], ['Health Insurance Review & Assessment Service', 'kosis', 'kmed'], ['Bank of Korea', 'kosis', 'kpop kgame'], ['Ministry of Food and Drug Safety', 'kosis', 'beauty'], ['Ministry of Science and ICT', 'kosis', 'telco'], ['Korea Broadcast Advertising Corporation', 'kosis', 'net']]},
-  {name: 'Ministry of Science and ICT', url: 'https://www.msit.go.kr/bbs/list.do?sCode=user&mPid=74&mId=99', box: '', src: [['Telecom subscribers and data traffic (Excel file)', 'kosis', 'telco']]},
+  {name: 'KOSIS', url: 'https://kosis.kr/openapi/', box: 'okeyBox', src: [['Statistics Korea', 'kosis'], ['Health Insurance Review & Assessment Service', 'kosis', 'kmed'], ['Bank of Korea', 'kosis', 'kpop kgame'], ['Ministry of Food and Drug Safety', 'kosis', 'beauty'], ['Ministry of Science and ICT (and its Excel file)', 'kosis', 'telco'], ['Korea Broadcast Advertising Corporation', 'kosis', 'net']]},
   {name: 'KOPIS', url: 'https://www.kopis.or.kr', box: 'pkeyBox', src: [['Korea Arts Management Service', 'concert']]},
   {name: 'Steam', url: 'https://partner.steamgames.com/doc/webapi_overview', box: '', src: [['Valve', 'steam']]},
   {name: 'App Store charts (RSS)', url: 'https://rss.marketingtools.apple.com', box: '', src: [['Apple', 'appstore']]},
