@@ -354,7 +354,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
     <button data-tab="ct" data-sec="concert" type="button">Ticket sales</button><button data-tab="cr" data-sec="concert" type="button">Booking ranking</button><button data-tab="cs" data-sec="concert" type="button">Schedule</button>
     <button data-tab="gs" data-sec="steam" type="button">Concurrent players</button><button data-tab="gr" data-sec="steam" type="button">Reviews</button>
     <button data-tab="ga" data-sec="appstore" type="button">Top grossing rank</button>
-    <button data-tab="am" data-sec="music" type="button">Most played</button>
+    <button data-tab="am" data-sec="music" type="button">Apple Music most played</button><button data-tab="it" data-sec="music" type="button">iTunes top sales</button>
     <button data-tab="fd" data-sec="fda" type="button">Clearances &amp; approvals</button>
   </nav>
   <section class="card" id="qCard">
@@ -739,7 +739,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
     <div class="card">
       <div class="run" id="exRun" hidden></div>
       <div class="gthead"><span class="stat" id="exStat">Loading…</span><span id="exUpd" class="upd"></span></div>
-      <div class="bar" id="exBarA"><div class="seg" data-s="xC"></div><div class="seg" data-s="xK"></div></div>
+      <div class="bar" id="exBarA"><div class="seg" data-s="xC" id="exCtry"></div><div class="seg" data-s="xK"></div><div class="seg" data-s="xS"></div></div>
       <div class="bar" id="exBarB"><div class="seg" data-s="xT"></div></div>
       <div class="kq" id="exTtl"></div>
       <div class="legend" id="exLeg"></div>
@@ -3633,8 +3633,9 @@ $('gmMore').onclick = () => { st.more = !st.more; renderGm(); };
 // .github/workflows/music.yml runs scripts/fetch_music.py -> data/kpop/applemusic.json; fda.yml runs scripts/fetch_fda.py -> data/kmed/fda.json.
 // Neither needs a key. Apple gives the current chart only, so its history is what the job has collected; FDA gives every past decision.
 // Like KOPIS, Update is the Home page's job (homeRun).
-const EX_TABS = ['am','fd'], EX = {music: null, fda: null, err: {}, on: {}}, EX_FILE = {music: 'data/kpop/applemusic.json', fda: 'data/kmed/fda.json'};
-const exSec = () => st.tab === 'am' ? 'music' : 'fda';
+// The iTunes Store charts (best-selling downloads; all genres and Apple's K-Pop genre) come from the same job as Apple Music -> data/kpop/itunes.json.
+const EX_TABS = ['am','it','fd'], EX = {music: null, itunes: null, fda: null, err: {}, on: {}}, EX_FILE = {music: 'data/kpop/applemusic.json', itunes: 'data/kpop/itunes.json', fda: 'data/kmed/fda.json'};
+const exSec = () => st.tab === 'am' ? 'music' : st.tab === 'it' ? 'itunes' : 'fda'; // which file the tab shows
 async function exLoad(s){
   EX.on[s] = true;
   try { const r = await fetch(EX_FILE[s], {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status === 404 ? '' : `HTTP ${r.status}`); EX[s] = await r.json(); EX.err[s] = ''; }
@@ -3643,10 +3644,12 @@ async function exLoad(s){
 }
 const exCell = (t, c, x) => ({t: esc(t), c, x: x === undefined ? t : x});
 function exMusic(){
-  const D = EX.music, days = Object.keys(D.days).sort(), today = days[days.length - 1], prev = days[days.length - 2];
-  koSeg('xC', D.countries); koSeg('xK', [['albums', 'Albums'], ['songs', 'Songs']]);
-  const c = st.xC, k = st.xK, cn = D.countries.find(x => x[0] === c)[1], kn = k === 'albums' ? 'albums' : 'songs';
-  const list = d => (d && (D.days[d][c] || {})[k]) || null, at = (d, id) => { const l = list(d); if (!l) return null; const i = l.indexOf(id); return i < 0 ? 101 : i + 1; }; // 101 = outside the top 100, null = not collected
+  const shop = st.tab === 'it', D = shop ? EX.itunes : EX.music, days = Object.keys(D.days).sort(), today = days[days.length - 1], prev = days[days.length - 2];
+  const cKey = $('exCtry').dataset.s = shop ? 'xJ' : 'xC'; // the store has no Korean chart, so it keeps its own country choice
+  koSeg(cKey, D.countries); koSeg('xK', [['albums', 'Albums'], ['songs', 'Songs']]); if (shop) koSeg('xS', [['', 'All genres'], ['51', 'K-Pop']]);
+  document.querySelector('.seg[data-s="xS"]').hidden = !shop;
+  const c = st[cKey], k = st.xK, cn = D.countries.find(x => x[0] === c)[1], kn = k === 'albums' ? 'albums' : 'songs', kp = shop && st.xS === '51';
+  const list = d => (d && (D.days[d][c] || {})[k + (kp ? '51' : '')]) || null, at = (d, id) => { const l = list(d); if (!l) return null; const i = l.indexOf(id); return i < 0 ? 101 : i + 1; }; // 101 = outside the top 100, null = not collected
   const top = list(today) || [], it = id => D.items[id] || ['', '', ''];
   const shown = top;
   const hist = id => days.map(d => at(d, id)).filter(v => v !== null && v <= 100);
@@ -3654,11 +3657,11 @@ function exMusic(){
     return a === b ? {t: '0', c: 'n', x: {v: 0, d: 0}} : {t: (b > a ? '▲ ' : '▼ ') + Math.abs(b - a), c: 'n ' + (b > a ? 'kup' : 'kdn'), x: {v: b - a, d: 0}}; };
   const rows = shown.map(id => { const x = it(id), h = hist(id);
     return [String(at(today, id)), move(id), exCell(x[0], 'w'), exCell(x[1]), exCell(x[2] || '–', '', x[2]), {t: String(Math.min(...h)), c: 'n', x: {v: Math.min(...h), d: 0}}, {t: String(h.length), c: 'n', x: {v: h.length, d: 0}}]; });
-  const head = [['Rank'], ['Change', '1 day'], [k === 'albums' ? 'Album' : 'Song'], ['Artist'], ['Released'], ['Best', `since ${days[0].slice(5)}`], ['Days in top 100', `of ${days.length}`]];
+  const head = [['Rank'], ['Change', '1 day'], [k === 'albums' ? 'Album' : 'Song'], ['Artist'], ['Released'], ['Best', `since ${days[0].slice(5)}`], [shop ? 'Days on chart' : 'Days in top 100', `of ${days.length}`]];
   koTable(head, rows, 1000, 'ex');
   [...$('exTable').tHead.rows[0].cells].forEach((th, i) => { if ([0, 1, 5, 6].includes(i)) th.className = 'n'; }); [...$('exTable').tBodies[0].rows].forEach(r => r.cells[0].className = 'n');
-  grids.ex = {src: 'Apple Music', file: `AppleMusic_most_played_${kn}_${cn}_${today}`, head: head.map(h => h[0] + (h[1] ? ` (${h[1]})` : '')), rows: rows.map(r => [{v: +r[0], d: 0}, ...r.slice(1).map(x => x.x ?? null)])};
-  $('exTtl').innerHTML = `<h2>Most played ${kn} on Apple Music: ${esc(cn)}</h2><span class="sub" style="margin:0">${today} · top 100</span>`;
+  grids.ex = {src: shop ? 'Apple iTunes Store' : 'Apple Music', file: shop ? `iTunes_top_${kp ? 'KPop_' : ''}${kn}_${cn}_${today}` : `AppleMusic_most_played_${kn}_${cn}_${today}`, head: head.map(h => h[0] + (h[1] ? ` (${h[1]})` : '')), rows: rows.map(r => [{v: +r[0], d: 0}, ...r.slice(1).map(x => x.x ?? null)])};
+  $('exTtl').innerHTML = `<h2>${shop ? `Best-selling ${kp ? 'K-Pop ' : ''}${kn} on the iTunes Store` : `Most played ${kn} on Apple Music`}: ${esc(cn)}</h2><span class="sub" style="margin:0">${today} · top ${shop ? top.length : 100}</span>`;
   // chart: the first 8 of the list shown, by day
   const pick = shown.slice(0, 8);
   if (days.length < 2){ noData('exFig', 'The chart starts on the second day of collection.'); $('exLeg').innerHTML = ''; }
@@ -3668,7 +3671,8 @@ function exMusic(){
     chart('exFig', {labels: days, stacks: [], noZero: true, yUnit: 'rank', yFmt: t => String(Math.max(1, -t)), lines: pick.map((id, i) => ({color: `var(--c${i + 1})`, w: 1.8, v: days.map(d => { const v = at(d, id); return v === null || v > 100 ? null : -v; })})),
       tipRows: j => pick.map(id => { const v = at(days[j], id); return `${it(id)[0]}: ${v === null ? '–' : v > 100 ? '100+' : v}`; })});
   }
-  $('exNote').textContent = `Order by plays on Apple Music in ${cn}; Apple gives the rank only, no play counts, and only the current chart, so the history starts on ${days[0]}. Read once a day at 09:30 in Korea; one chart per day. `;
+  $('exNote').textContent = shop ? `Order by paid downloads on the iTunes Store in ${cn}; Apple gives the rank only, no sales figures, and only the current chart, so the history starts on ${days[0]}. Read once a day at 09:30 in Korea. K-Pop = Apple's K-Pop genre chart. Apple lists up to 100, often fewer. Korea has no iTunes music store.`
+    : `Order by plays on Apple Music in ${cn}; Apple gives the rank only, no play counts, and only the current chart, so the history starts on ${days[0]}. Read once a day at 09:30 in Korea; one chart per day. `;
 }
 const FDA_URL = {'510(k)': n => 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=' + n, PMA: n => 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=' + n};
 const fdaUrl = (type, n) => (FDA_URL[type] || (x => 'https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=' + x.replace(/\D/g, '')))(n);
@@ -3694,13 +3698,13 @@ function exFda(){
   grids.ex = {src: 'US Food and Drug Administration (openFDA)', file: `FDA_decisions${span([R[R.length - 1][0], R[0][0]])}`, head: head.map(h => h[0] + (h[1] ? ` (${h[1]})` : '')), rows: R.map(r => [r[0], r[1], r[2], r[3], r[4], r[5], r[7], koC(dd(r), 0)])};
 }
 function renderEx(){
-  const s = exSec(), D = EX[s], nm = s === 'music' ? 'Apple Music' : 'FDA';
-  $('exStat').innerHTML = D ? `<span>Last updated ${kstUtc(D.updated)}</span><span>Data to <b>${(s === 'music' ? Object.keys(D.days).sort().pop() : (D.rows[0] || [])[0]) || '–'}</b></span>`
+  const s = exSec(), D = EX[s], nm = s === 'music' ? 'Apple Music' : s === 'itunes' ? 'iTunes' : 'FDA';
+  $('exStat').innerHTML = D ? `<span>Last updated ${kstUtc(D.updated)}</span><span>Data to <b>${(s !== 'fda' ? Object.keys(D.days).sort().pop() : (D.rows[0] || [])[0]) || '–'}</b></span>`
     : EX.err[s] ? `<span style="color:var(--yoy)">Could not read ${nm} data (${esc(EX.err[s])}).</span>` : `<span>No ${nm} data yet. Press Update (takes about a minute).</span>`;
-  $('exBarA').hidden = s !== 'music' || !D; $('exBarB').hidden = s !== 'fda' || !D;
-  $('exSrc').textContent = 'Source: ' + (s === 'music' ? 'Apple Music (most played charts)' : 'US Food and Drug Administration (openFDA)');
+  $('exBarA').hidden = s === 'fda' || !D; $('exBarB').hidden = s !== 'fda' || !D;
+  $('exSrc').textContent = 'Source: ' + (s === 'music' ? 'Apple Music (most played charts)' : s === 'itunes' ? 'Apple iTunes Store (top charts)' : 'US Food and Drug Administration (openFDA)');
   if (!D){ $('exTtl').innerHTML = $('exNote').textContent = ''; return koNone(EX.err[s] ? 'Could not read the data file.' : 'No data yet. Press Update.', 'ex'); }
-  (s === 'music' ? exMusic : exFda)();
+  (s === 'fda' ? exFda : exMusic)();
 }
 $('exMore').onclick = () => { st.more = !st.more; renderEx(); };
 
@@ -3729,7 +3733,7 @@ function qOpen(on){ $('qCard').classList.toggle('open', on); $('qEdit').textCont
 $('qEdit').onclick = () => qOpen(!$('qCard').classList.contains('open'));
 function applyTheme(){ $('themeBtn').textContent = document.documentElement.dataset.theme === 'light' ? 'Dark' : 'Light'; }
 $('themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; store.set('ch_theme', r.dataset.theme); applyTheme(); Object.keys(charts).forEach(drawChart); if (!home && KX_TABS.includes(st.tab)) renderKx(); };
-const secOf = t => ['gt','sx'].includes(t) ? 'search' : DTABS.includes(t) ? 'dart' : KX_TABS.includes(t) ? 'krx' : MF_TABS.includes(t) ? 'mfds' : KO_TABS.includes(t) ? 'kosis' : CT_TABS.includes(t) ? 'concert' : GM_TABS.includes(t) ? (t === 'ga' ? 'appstore' : 'steam') : t === 'am' ? 'music' : t === 'fd' ? 'fda' : 'trade';
+const secOf = t => ['gt','sx'].includes(t) ? 'search' : DTABS.includes(t) ? 'dart' : KX_TABS.includes(t) ? 'krx' : MF_TABS.includes(t) ? 'mfds' : KO_TABS.includes(t) ? 'kosis' : CT_TABS.includes(t) ? 'concert' : GM_TABS.includes(t) ? (t === 'ga' ? 'appstore' : 'steam') : t === 'am' || t === 'it' ? 'music' : t === 'fd' ? 'fda' : 'trade';
 const tabOk = t => ind.secs.includes(secOf(t)) && (secOf(t) !== 'kosis' || ind.ko.includes(t)) && (t !== 'sx' || ind.sx.length > 0) && (t !== 'dc' || !!ind.dist); // does this industry have the tab?
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.tab; st['last_' + secOf(st.tab)] = st.tab; saveView(); render(); };
 const secTab = sec => st['last_' + sec] && tabOk(st['last_' + sec]) && st['last_' + sec] || (sec === 'search' ? 'gt' : sec === 'dart' ? 'is' : sec === 'krx' ? 'kp' : sec === 'mfds' ? 'mn' : sec === 'kosis' ? ind.ko[0] : sec === 'concert' ? 'ct' : sec === 'steam' ? 'gs' : sec === 'appstore' ? 'ga' : sec === 'music' ? 'am' : sec === 'fda' ? 'fd' : ind.dist ? 'dc' : 'trend');
@@ -3781,7 +3785,7 @@ const H_API = [
   {name: 'KOPIS', url: 'https://www.kopis.or.kr', box: 'pkeyBox', src: [['Korea Arts Management Service', 'concert']]},
   {name: 'Steam', url: 'https://partner.steamgames.com/doc/webapi_overview', box: '', src: [['Valve', 'steam']]},
   {name: 'App Store charts (RSS)', url: 'https://rss.marketingtools.apple.com', box: '', src: [['Apple', 'appstore']]},
-  {name: 'Apple Music charts (RSS)', url: 'https://rss.marketingtools.apple.com', box: '', src: [['Apple', 'music']]},
+  {name: 'Apple Music and iTunes charts (RSS)', url: 'https://rss.marketingtools.apple.com', box: '', src: [['Apple', 'music']]},
   {name: 'openFDA', url: 'https://open.fda.gov/apis/', box: '', src: [['US Food and Drug Administration', 'fda']]},
   {name: 'Google Trends', url: 'https://trends.google.com', box: '', src: [['Google', 'search']]},
   {name: 'GitHub', url: 'https://github.com/settings/personal-access-tokens', box: 'tokBox', src: [['Not a source: runs the updates', '']]}];
@@ -4008,7 +4012,7 @@ async function hWorkflow(r, say, file, inputs, prep){
   else if (r.sec === 'concert'){ CT.data = d; CT.err = ''; }
   else if (r.sec === 'mfds'){ MF = d; mf.err = ''; }
   else if (r.sec === 'steam' || r.sec === 'appstore'){ GM[r.sec] = d; GM.err[r.sec] = ''; }
-  else if (r.sec === 'music' || r.sec === 'fda'){ EX[r.sec] = d; EX.err[r.sec] = ''; }
+  else if (r.sec === 'music' || r.sec === 'fda'){ EX[r.sec] = d; EX.err[r.sec] = ''; if (r.sec === 'music'){ const t = await raw(EX_FILE.itunes); if (t){ EX.itunes = t; EX.err.itunes = ''; } } }
   else if (r.I === ind && r.sec === 'dart'){ if (r.I.id === 'net') await secAdd(d, raw); DART.data = d; DART.err = ''; FULL.data = null; if (st.isV === 'F') fullLoad(true); }
   else if (r.I === ind){ GT.json = d; GT.err = ''; gtBuild(); }
   if (!home) render();
@@ -4095,7 +4099,7 @@ function indEnter(){ // show the industry set by indSet(): remembered state firs
   if (ind.id === 'beauty' && !beautyLoaded){ beautyLoaded = true; mfLoad(); }
   if (ind.id === 'kpop' && !popLoaded){ popLoaded = true; ctLoad(); }
   if (ind.id === 'kgame' && !gameLoaded){ gameLoaded = true; gmLoad(); }
-  if (ind.id === 'kpop' && EX.music === null && !EX.on.music) exLoad('music');
+  if (ind.id === 'kpop' && EX.music === null && !EX.on.music){ exLoad('music'); exLoad('itunes'); }
   if (ind.id === 'kmed' && EX.fda === null && !EX.on.fda) exLoad('fda');
 }
 function indGo(id){ // switch industry; false while a download into the current one is still running

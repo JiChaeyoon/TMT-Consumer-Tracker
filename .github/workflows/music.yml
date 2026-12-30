@@ -29,11 +29,11 @@ jobs:
           # the daily run must not fail (a failed run sends an email); the Update button shows the failure
           if [ "$GITHUB_TRIGGERING_ACTOR" = "github-actions[bot]" ]; then echo "::warning::Apple gave no chart today"; exit 0; fi
           exit 1
-      - name: Save data/kpop/applemusic.json data/kpop/applemusic
+      - name: Save the chart files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/kpop/applemusic.json data/kpop/applemusic
+          git add data/kpop/applemusic.json data/kpop/applemusic data/kpop/itunes.json data/kpop/itunes
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git commit -m "Update Apple Music data"
           for i in 1 2 3 4 5; do   # another update may be saving at the same moment
