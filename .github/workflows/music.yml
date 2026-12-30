@@ -1,7 +1,9 @@
 name: Update Apple Music data
+run-name: Update Apple Music data (daily)
 
 on:
-  workflow_dispatch:   # Update button on K-Pop > Apple Music (or "Run workflow" on the Actions tab)
+  # No schedule here: steam-hourly.yml (scripts/start_due.py) starts this once a day, at 09:30 in Korea.
+  workflow_dispatch:   # also the Update button on K-Pop > Apple Music (or "Run workflow" on the Actions tab)
 
 permissions:
   contents: write
@@ -22,7 +24,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Download from Apple
-        run: python scripts/fetch_music.py
+        run: |
+          if python scripts/fetch_music.py; then exit 0; fi
+          # the daily run must not fail (a failed run sends an email); the Update button shows the failure
+          if [ "$GITHUB_TRIGGERING_ACTOR" = "github-actions[bot]" ]; then echo "::warning::Apple gave no chart today"; exit 0; fi
+          exit 1
       - name: Save data/kpop/applemusic.json data/kpop/applemusic
         run: |
           git config user.name "github-actions[bot]"

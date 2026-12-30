@@ -23,6 +23,7 @@ SLOTS = [
     ('trends.yml', 'industry', 'net', [23 * 60 + 30], 20),
     ('krx.yml', None, 'all', [5 * 60 + 40], 20),                # stock prices: 14:40 in Korea
     ('games.yml', 'source', 'all', [h * 60 + 17 for h in (0, 6, 12, 18)], 5),   # App Store ranks, Steam reviews: 4 times a day
+    ('music.yml', None, 'daily', [30], 20),                     # Apple Music charts: 09:30 in Korea
 ]
 
 

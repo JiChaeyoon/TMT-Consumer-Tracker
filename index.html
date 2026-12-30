@@ -3668,7 +3668,7 @@ function exMusic(){
     chart('exFig', {labels: days, stacks: [], noZero: true, yUnit: 'rank', yFmt: t => String(Math.max(1, -t)), lines: pick.map((id, i) => ({color: `var(--c${i + 1})`, w: 1.8, v: days.map(d => { const v = at(d, id); return v === null || v > 100 ? null : -v; })})),
       tipRows: j => pick.map(id => { const v = at(days[j], id); return `${it(id)[0]}: ${v === null ? '–' : v > 100 ? '100+' : v}`; })});
   }
-  $('exNote').textContent = `Order by plays on Apple Music in ${cn}; Apple gives the rank only, no play counts, and only the current chart, so the history starts on ${days[0]}. One chart per day, the last one read that day (Korea time). `;
+  $('exNote').textContent = `Order by plays on Apple Music in ${cn}; Apple gives the rank only, no play counts, and only the current chart, so the history starts on ${days[0]}. Read once a day at 09:30 in Korea; one chart per day. `;
 }
 const FDA_URL = {'510(k)': n => 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=' + n, PMA: n => 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=' + n};
 const fdaUrl = (type, n) => (FDA_URL[type] || (x => 'https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=' + x.replace(/\D/g, '')))(n);
@@ -3837,8 +3837,8 @@ async function datagoPush(){
 }
 // When each section updates by itself, in UTC as in the workflow files: t = times of day, h = every hour at that minute (p = every p minutes instead). None = only with the Update button.
 const H_AUTO = {krx: {n: 'Daily', t: ['05:40']}, search: {beauty: {n: 'Daily', t: ['21:00']}, kpop: {n: 'Daily', t: ['21:30']}, kgame: {n: 'Daily', t: ['22:00']}, kmed: {n: 'Daily', t: ['22:30']}, telco: {n: 'Daily', t: ['23:00']}, net: {n: 'Daily', t: ['23:30']}},
-  steam: {n: 'Every 30 min', h: 0, p: 30}, appstore: {n: '4 times a day', t: ['00:17', '06:17', '12:17', '18:17']}};
-const H_WF = {krx: 'krx.yml', search: 'trends.yml', steam: 'steam-hourly.yml', appstore: 'games.yml'}, HA = {}, HA_GOT = {}; // HA_GOT[file]: true = run list read, false = could not read it
+  steam: {n: 'Every 30 min', h: 0, p: 30}, appstore: {n: '4 times a day', t: ['00:17', '06:17', '12:17', '18:17']}, music: {n: 'Daily', t: ['00:30']}};
+const H_WF = {krx: 'krx.yml', search: 'trends.yml', steam: 'steam-hourly.yml', appstore: 'games.yml', music: 'music.yml'}, HA = {}, HA_GOT = {}; // HA_GOT[file]: true = run list read, false = could not read it
 const hSpec = r => { const a = H_AUTO[r.sec]; return a && (a.n ? a : a[r.I.id]); };
 // [the last time a run was due, the next time], in ms
 function hDue(a, now){
