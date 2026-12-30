@@ -1,7 +1,7 @@
 """Read Apple's music charts and write data/kpop/applemusic.json and data/kpop/itunes.json.
 
-Apple Music: most played, top 100 albums and songs of Korea, Japan and the US.
-iTunes Store: best-selling downloads, up to 100 albums and songs of Japan and the US, all genres and the K-Pop genre
+Apple Music: most played, top 100 albums and songs of Korea, Japan, the US, Taiwan, Hong Kong and the UK.
+iTunes Store: best-selling downloads, up to 100 albums and songs of the same countries except Korea, all genres and the K-Pop genre
 (chart keys albums, songs, albums51, songs51). The lists are often shorter than 100.
 
 Run by .github/workflows/music.yml (Update button on K-Pop > Apple Music). No key. Standard library only.
@@ -16,11 +16,11 @@ from datetime import datetime, timedelta, timezone
 
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'kpop')
 URL = 'https://rss.marketingtools.apple.com/api/v2/{c}/music/most-played/100/{k}.json'
-COUNTRIES = [['kr', 'Korea'], ['jp', 'Japan'], ['us', 'US']]
+COUNTRIES = [['kr', 'Korea'], ['jp', 'Japan'], ['us', 'US'], ['tw', 'Taiwan'], ['hk', 'Hong Kong'], ['gb', 'UK']]
 KINDS = ['albums', 'songs']
 # iTunes Store: best-selling downloads, all genres and Apple's K-Pop genre (51). Korea has no iTunes music store, so its feed is empty.
 ITUNES = 'https://itunes.apple.com/{c}/rss/top{k}/limit=100{g}/json'
-STORES = [['jp', 'Japan'], ['us', 'US']]
+STORES = [['jp', 'Japan'], ['us', 'US'], ['tw', 'Taiwan'], ['hk', 'Hong Kong'], ['gb', 'UK']]
 KEEP = 92
 NOW = datetime.now(timezone.utc)
 DAY = (NOW + timedelta(hours=9)).strftime('%Y-%m-%d')
@@ -61,6 +61,7 @@ def collect(name, countries, charts, rows_of, least):
     day = month.setdefault('days', {}).setdefault(DAY, {})
     for c, _ in countries:
         for k, url in charts:
+            time.sleep(1)  # Apple refuses calls now and then when they come too fast
             try:
                 rows = rows_of(get(url.format(c=c)))
                 if len(rows) < least:
