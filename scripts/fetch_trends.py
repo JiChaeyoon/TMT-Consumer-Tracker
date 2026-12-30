@@ -104,8 +104,9 @@ if INDUSTRY == "kgame":
     REQUESTS = [
         ("pc", ["Black Desert Online", "Crimson Desert", "AION 2", "Stellar Blade", "inZOI"], []),
         ("pc2", ["Black Desert Online", "Throne and Liberty", "Subnautica 2", "Guild Wars 2"], []),
-        ("pc3", ["Black Desert Online", "Subnautica", "Eternal Return", "Last Epoch", "Dinkum"], []),
-        ("pc4", ["Black Desert Online", "MIMESIS", "Subnautica: Below Zero"], []),  # Guild Wars Reforged: Google has no topic with data and almost no searches for the name
+        ("pc3", ["Black Desert Online", "Subnautica", "Eternal Return"], []),
+        # not collected since 2026-12-30 (small games, the user's choice): Last Epoch, Dinkum, MIMESIS, Subnautica: Below Zero.
+        # Guild Wars Reforged never was: Google has no topic with data and almost no searches for the name.
         ("pc5", ["PUBG: Battlegrounds", "Crimson Desert", "AION 2", "Stellar Blade"], []),  # PUBG would round the small games down to 0, so it sits with the big ones
         ("mobile", ["Goddess of Victory: Nikke", "Lineage M", "Lineage W", "Lineage 2M", "Black Desert Mobile"], []),
         ("mobile2", ["PUBG Mobile", "Goddess of Victory: Nikke", "Lineage M"], []),

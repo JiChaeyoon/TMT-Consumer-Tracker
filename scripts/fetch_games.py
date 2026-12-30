@@ -28,8 +28,9 @@ DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 STEAM = [  # Steam app id, name on the site, company
     (578080, 'PUBG: Battlegrounds', 'Krafton'), (1962700, 'Subnautica 2', 'Krafton'), (2456740, 'inZOI', 'Krafton'),
     (1049590, 'Eternal Return', 'Krafton'), (264710, 'Subnautica', 'Krafton'),
-    (899770, 'Last Epoch', 'Krafton'), (848450, 'Subnautica: Below Zero', 'Krafton'), (1062520, 'Dinkum', 'Krafton'), (2827200, 'MIMESIS', 'Krafton'),
-    (3393110, 'AION 2', 'NC'), (1284210, 'Guild Wars 2', 'NC'), (2429640, 'Throne and Liberty', 'NC'), (29720, 'Guild Wars Reforged', 'NC'),
+    # not collected since 2026-12-30 (small games, the user's choice; what was saved stays in the files):
+    # 899770 Last Epoch, 848450 Subnautica: Below Zero, 1062520 Dinkum, 2827200 MIMESIS (Krafton), 29720 Guild Wars Reforged (NC)
+    (3393110, 'AION 2', 'NC'), (1284210, 'Guild Wars 2', 'NC'), (2429640, 'Throne and Liberty', 'NC'),
     (3679080, 'The Seven Deadly Sins: Origin', 'Netmarble'), (2373990, 'Solo Leveling: ARISE OVERDRIVE', 'Netmarble'),
     (3321460, 'Crimson Desert', 'Pearl Abyss'), (582660, 'Black Desert', 'Pearl Abyss'),
     (3489700, 'Stellar Blade', 'Shift Up'),
@@ -40,10 +41,10 @@ APPS = [  # key, name on the site, company, App Store ids (some games have one i
     # Krafton with its studios Unknown Worlds and Dreamotion; PUBG Mobile is Tencent's listing in the US, Nikke is Level Infinite's
     ('lineagem', 'Lineage M', 'NC', [1474589366, 1128255542]), ('lineage2m', 'Lineage 2M', 'NC', [1478227443, 1452467965, 1538379462, 1575427154]),
     ('lineagew', 'Lineage W', 'NC', [1444980563]), ('aion2', 'AION 2', 'NC', [1470173983]),
-    ('pubgm', 'PUBG Mobile', 'Krafton', [1366526331, 1330123889]), ('newstate', 'NEW STATE Mobile', 'Krafton', [1542727626]),
-    ('cricket', 'Real Cricket', 'Krafton', [1577721431]), ('astro', 'Astro Arena', 'Krafton', [6473492526]),
-    ('subm', 'Subnautica', 'Krafton', [6478639011]), ('subzm', 'Subnautica: Below Zero', 'Krafton', [6749406060]),
-    ('ronin', 'Ronin: The Last Samurai', 'Krafton', [1534821475]), ('rtv2', 'Road to Valor: World War II', 'Krafton', [1446249141]), ('rtve', 'Road to Valor: Empires', 'Krafton', [1620805174]),
+    ('pubgm', 'PUBG Mobile', 'Krafton', [1366526331, 1330123889]),
+    # not collected since 2026-12-30 (never in a top 100, the user's choice): newstate NEW STATE Mobile 1542727626, cricket Real Cricket 1577721431,
+    # astro Astro Arena 6473492526, subm Subnautica 6478639011, subzm Subnautica: Below Zero 6749406060, ronin Ronin 1534821475,
+    # rtv2 Road to Valor: World War II 1446249141, rtve Road to Valor: Empires 1620805174 (all Krafton)
     ('bdm', 'Black Desert Mobile', 'Pearl Abyss', [1323002999, 1477186880]),
     ('7k', 'Seven Knights Re:Birth', 'Netmarble', [6479595079]), ('sol', 'SOL: enchant', 'Netmarble', [6748004690]), ('vampir', 'Vampir', 'Netmarble', [6738163891]),
     ('7ds', 'The Seven Deadly Sins: Grand Cross', 'Netmarble', [1268959718, 1475440231]), ('mff', 'MARVEL Future Fight', 'Netmarble', [955705796]),
