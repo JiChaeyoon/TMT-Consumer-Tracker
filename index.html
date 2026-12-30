@@ -739,7 +739,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
     <div class="card">
       <div class="run" id="exRun" hidden></div>
       <div class="gthead"><span class="stat" id="exStat">Loading…</span><span id="exUpd" class="upd"></span></div>
-      <div class="bar" id="exBarA"><div class="seg" data-s="xC"></div><div class="seg" data-s="xK"></div><div class="seg" data-s="xF"></div></div>
+      <div class="bar" id="exBarA"><div class="seg" data-s="xC"></div><div class="seg" data-s="xK"></div></div>
       <div class="bar" id="exBarB"><div class="seg" data-s="xG"></div><div class="seg" data-s="xT"></div></div>
       <div class="kq" id="exTtl"></div>
       <div class="legend" id="exLeg"></div>
@@ -3644,22 +3644,21 @@ async function exLoad(s){
 const exCell = (t, c, x) => ({t: esc(t), c, x: x === undefined ? t : x});
 function exMusic(){
   const D = EX.music, days = Object.keys(D.days).sort(), today = days[days.length - 1], prev = days[days.length - 2];
-  koSeg('xC', D.countries); koSeg('xK', [['albums', 'Albums'], ['songs', 'Songs']]); koSeg('xF', [['all', 'All'], ['kpop', 'K-Pop'], ['co', 'Tracked companies']]);
+  koSeg('xC', D.countries); koSeg('xK', [['albums', 'Albums'], ['songs', 'Songs']]);
   const c = st.xC, k = st.xK, cn = D.countries.find(x => x[0] === c)[1], kn = k === 'albums' ? 'albums' : 'songs';
   const list = d => (d && (D.days[d][c] || {})[k]) || null, at = (d, id) => { const l = list(d); if (!l) return null; const i = l.indexOf(id); return i < 0 ? 101 : i + 1; }; // 101 = outside the top 100, null = not collected
-  const top = list(today) || [], it = id => D.items[id] || ['', '', '', 0, ''];
-  const shown = top.filter(id => st.xF === 'all' || (st.xF === 'kpop' ? it(id)[3] : it(id)[4]));
+  const top = list(today) || [], it = id => D.items[id] || ['', '', ''];
+  const shown = top;
   const hist = id => days.map(d => at(d, id)).filter(v => v !== null && v <= 100);
   const move = id => { const a = at(today, id), b = at(prev, id); if (b === null) return {t: '–', c: 'n', x: null}; if (b > 100) return {t: 'new', c: 'n kup', x: 'new'};
     return a === b ? {t: '0', c: 'n', x: {v: 0, d: 0}} : {t: (b > a ? '▲ ' : '▼ ') + Math.abs(b - a), c: 'n ' + (b > a ? 'kup' : 'kdn'), x: {v: b - a, d: 0}}; };
   const rows = shown.map(id => { const x = it(id), h = hist(id);
-    return [String(at(today, id)), move(id), exCell(x[0], 'w'), exCell(x[1]), exCell(x[4] || '–', '', x[4]), exCell(x[2] || '–', '', x[2]), {t: String(Math.min(...h)), c: 'n', x: {v: Math.min(...h), d: 0}}, {t: String(h.length), c: 'n', x: {v: h.length, d: 0}}]; });
-  const head = [['Rank'], ['Change', '1 day'], [k === 'albums' ? 'Album' : 'Song'], ['Artist'], ['Company'], ['Released'], ['Best', `since ${days[0].slice(5)}`], ['Days in top 100', `of ${days.length}`]];
+    return [String(at(today, id)), move(id), exCell(x[0], 'w'), exCell(x[1]), exCell(x[2] || '–', '', x[2]), {t: String(Math.min(...h)), c: 'n', x: {v: Math.min(...h), d: 0}}, {t: String(h.length), c: 'n', x: {v: h.length, d: 0}}]; });
+  const head = [['Rank'], ['Change', '1 day'], [k === 'albums' ? 'Album' : 'Song'], ['Artist'], ['Released'], ['Best', `since ${days[0].slice(5)}`], ['Days in top 100', `of ${days.length}`]];
   koTable(head, rows, 1000, 'ex');
-  [...$('exTable').tHead.rows[0].cells].forEach((th, i) => { if ([0, 1, 6, 7].includes(i)) th.className = 'n'; }); [...$('exTable').tBodies[0].rows].forEach(r => r.cells[0].className = 'n');
+  [...$('exTable').tHead.rows[0].cells].forEach((th, i) => { if ([0, 1, 5, 6].includes(i)) th.className = 'n'; }); [...$('exTable').tBodies[0].rows].forEach(r => r.cells[0].className = 'n');
   grids.ex = {src: 'Apple Music', file: `AppleMusic_most_played_${kn}_${cn}_${today}`, head: head.map(h => h[0] + (h[1] ? ` (${h[1]})` : '')), rows: rows.map(r => [{v: +r[0], d: 0}, ...r.slice(1).map(x => x.x ?? null)])};
-  const per = D.cos.map(co => [co, top.filter(id => it(id)[4] === co).length]), kp = top.filter(id => it(id)[3]).length;
-  $('exTtl').innerHTML = `<h2>Most played ${kn} on Apple Music: ${esc(cn)}</h2><span class="sub" style="margin:0">${today} · top 100: ${kp} K-Pop · ${per.map(x => `${esc(x[0].replace(' Entertainment', ''))} ${x[1]}`).join(' · ')}</span>`;
+  $('exTtl').innerHTML = `<h2>Most played ${kn} on Apple Music: ${esc(cn)}</h2><span class="sub" style="margin:0">${today} · top 100</span>`;
   // chart: the first 8 of the list shown, by day
   const pick = shown.slice(0, 8);
   if (days.length < 2){ noData('exFig', 'The chart starts on the second day of collection.'); $('exLeg').innerHTML = ''; }
@@ -3669,8 +3668,7 @@ function exMusic(){
     chart('exFig', {labels: days, stacks: [], noZero: true, yUnit: 'rank', yFmt: t => String(Math.max(1, -t)), lines: pick.map((id, i) => ({color: `var(--c${i + 1})`, w: 1.8, v: days.map(d => { const v = at(d, id); return v === null || v > 100 ? null : -v; })})),
       tipRows: j => pick.map(id => { const v = at(days[j], id); return `${it(id)[0]}: ${v === null ? '–' : v > 100 ? '100+' : v}`; })});
   }
-  $('exNote').textContent = `Order by plays on Apple Music in ${cn}; Apple gives the rank only, no play counts, and only the current chart, so the history starts on ${days[0]}. One chart per day, the last one read that day (Korea time). `
-    + 'K-Pop = Apple\'s genre tag. Company = the artist\'s label group, from a list kept by hand for the four tracked companies (acts that left are not counted).';
+  $('exNote').textContent = `Order by plays on Apple Music in ${cn}; Apple gives the rank only, no play counts, and only the current chart, so the history starts on ${days[0]}. One chart per day, the last one read that day (Korea time). `;
 }
 const FDA_URL = {'510(k)': n => 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=' + n, PMA: n => 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=' + n};
 const fdaUrl = (type, n) => (FDA_URL[type] || (x => 'https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=' + x.replace(/\D/g, '')))(n);
