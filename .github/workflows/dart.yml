@@ -7,7 +7,7 @@ on:
       industry:
         description: Which industry to update
         type: choice
-        options: [beauty, kpop, kgame, kmed, telco, net]
+        options: [beauty, kpop, kgame, kmed, telco, net, odm]
         default: beauty
 
 permissions:
@@ -32,7 +32,13 @@ jobs:
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           INDUSTRY: ${{ inputs.industry }}
+        if: inputs.industry != 'odm'
         run: python scripts/fetch_dart.py
+      - name: ODM capacity and capex (with K-Beauty, or on its own as "odm")
+        if: inputs.industry == 'beauty' || inputs.industry == 'odm' || inputs.industry == ''
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python scripts/fetch_odm.py || echo "::warning::The ODM tables could not be read; the saved data stays as it is"
       - name: Internet, also Coupang's results from the SEC
         if: inputs.industry == 'net'
         env:
@@ -45,7 +51,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           D=data; case "$INDUSTRY" in kpop|kgame|kmed|telco|net) D=data/$INDUSTRY;; esac
-          git add $D/dart.json $D/dart_full.json $D/dart_docs.json.gz
+          if [ "$INDUSTRY" != odm ]; then git add $D/dart.json $D/dart_full.json $D/dart_docs.json.gz; fi
+          for f in data/odm.json data/odm_docs.json.gz; do if [ -f $f ]; then git add $f; fi; done
           if [ -f $D/sec.json ]; then git add $D/sec.json; fi
           if [ -f $D/dart_rows.json.gz ]; then git add $D/dart_rows.json.gz; fi
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
