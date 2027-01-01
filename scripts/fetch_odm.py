@@ -19,7 +19,7 @@ OUT = os.path.join(DATA, 'odm.json')
 COMPANIES = [('Cosmax', '01009789', '192820'), ('Kolmar Korea', '00939331', '161890'), ('Cosmecca Korea', '00763473', '241710')]
 REPORTS = {'1': '11013', '2': '11012', '3': '11014', 'A': '11011'}
 FIRST_YEAR = 2015
-VER = 1  # raise to read every document again with a wider choice of tables
+VER = 2  # raise to read every document again with a wider choice of tables
 
 def get_json(ep, **p):
     p['crtfc_key'] = KEY
@@ -60,11 +60,10 @@ def pick(ts):
     keep = []
     for t in ts:
         g = t['g']
-        if len(g) < 2 or len(g) > 120: continue
+        if len(g) > 120: continue
         flat = ' '.join(sum(g, []))
-        if not re.search(r'\d{2}', flat): continue
-        biz = re.search(r'사업의 내용|사업의 개요|생산|설비|원재료|주요 제품', t['s']) and W_BIZ.search(flat + ' ' + t['c'])
-        ppe = W_PPE.search(flat + ' ' + t['c'][-200:]) or '유형자산' in t['s']
+        biz = re.search(r'사업의 내용|사업의 개요|생산|설비|원재료|주요 제품', t['s'])  # every table of the business section: a caption is often a one-cell table of its own
+        ppe = len(g) >= 2 and re.search(r'\d{2}', flat) and (W_PPE.search(flat + ' ' + t['c'][-200:]) or '유형자산' in t['s'])
         if biz or ppe: keep.append({'s': t['s'], 'c': t['c'], 'g': g, 'k': ('b' if biz else '') + ('p' if ppe else '')})
     return keep
 
