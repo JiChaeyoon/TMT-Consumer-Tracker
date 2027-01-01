@@ -225,7 +225,7 @@ def unpaid(ts, basis):
         if 'p' not in t['k'] or ('연결' in t['s']) != (basis == 'C') or not re.search(r'주석|현금흐름', t['s']): continue
         for r in t['g']:
             l = nz(r[0])
-            if '미지급' in l and re.search(r'유형자산|건설중', l) and '무형' not in l and '감소' not in l.replace('증가(감소)', '').replace('증감', ''):
+            if '미지급' in l and re.search(r'유형자산|건설중', l) and '무형' not in l:
                 vs = [v for v in (val(x) for x in r[1:]) if v is not None]
                 if len(set(vs)) == 1: vs = vs[:1]   # the same figure printed in two columns
                 got += vs[:2 - len(got)]
