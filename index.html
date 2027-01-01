@@ -241,6 +241,8 @@ h1 a{color:inherit;text-decoration:none}
 .hapi .khelp{padding:0 18px 14px}.hapi .hct{flex-wrap:wrap}.hapi{scroll-margin-top:64px}
 .corh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:18px 0 2px;font-size:14px}.corh span{color:var(--mute)}.corh span b{color:var(--ink);font-size:17px;margin-left:3px}.corh small{color:var(--mute);font-size:12px}
 #gmList tr.it{cursor:pointer}#gmList td:nth-child(2),#gmList th:nth-child(2){text-align:left}#gmList tr.on td{background:var(--hl)}
+#exTable tr.it{cursor:pointer}#exTable tr.it:hover td,#exTable tr.on td{background:linear-gradient(var(--hl),var(--hl)),var(--card)}#exTable tr.on td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+#exGrid table.txt td,#exGrid table.txt th{text-align:left}#exGrid table.txt .n{text-align:center;min-width:44px}
 #exTable.txt td,#exTable.txt th{text-align:left}#exTable.txt .n{text-align:right}#exTable.txt .w{white-space:normal;min-width:220px}
 #ctTable.txt td,#ctTable.txt th{text-align:left}#ctTable.txt .n{text-align:right}#ctTable.txt .w{white-space:normal;min-width:240px}#ctTable.txt .w2{white-space:normal;min-width:150px}
 #hCards .htab th:nth-child(1){width:17%}.htab th:nth-child(2){width:27%}.htab th:nth-child(3){width:11%}
@@ -740,10 +742,12 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
       <div class="run" id="exRun" hidden></div>
       <div class="gthead"><span class="stat" id="exStat">Loading…</span><span id="exUpd" class="upd"></span></div>
       <div class="bar" id="exBarA"><div class="seg" data-s="xC" id="exCtry"></div><div class="seg" data-s="xK"></div><div class="seg" data-s="xS"></div></div>
+      <div class="bar" id="exBarD"><div class="seg" data-s="xD"></div><div class="seg" data-s="xP"></div></div>
       <div class="bar" id="exBarB"><div class="seg" data-s="xT"></div></div>
       <div class="kq" id="exTtl"></div>
       <div class="legend" id="exLeg"></div>
       <div class="fig" id="exFig"><svg></svg><div class="nodata" hidden></div><div class="tip"></div></div>
+      <div class="scroll" id="exGrid" hidden></div>
       <div class="scroll" style="margin-top:14px"><table id="exTable" class="txt"></table></div>
       <button class="btn sm morebtn" id="exMore" type="button" hidden></button>
       <div class="note" id="exNote"></div>
@@ -3635,6 +3639,7 @@ $('gmMore').onclick = () => { st.more = !st.more; renderGm(); };
 // Like KOPIS, Update is the Home page's job (homeRun).
 // The iTunes Store charts (best-selling downloads; all genres and Apple's K-Pop genre) come from the same job as Apple Music -> data/kpop/itunes.json.
 const EX_TABS = ['am','it','fd'], EX = {music: null, itunes: null, fda: null, err: {}, on: {}}, EX_FILE = {music: 'data/kpop/applemusic.json', itunes: 'data/kpop/itunes.json', fda: 'data/kmed/fda.json'};
+const exData = k => EX[k];
 const exSec = () => st.tab === 'am' ? 'music' : st.tab === 'it' ? 'itunes' : 'fda'; // which file the tab shows
 async function exLoad(s){
   EX.on[s] = true;
@@ -3644,32 +3649,68 @@ async function exLoad(s){
 }
 const exCell = (t, c, x) => ({t: esc(t), c, x: x === undefined ? t : x});
 function exMusic(){
-  const shop = st.tab === 'it', D = shop ? EX.itunes : EX.music, days = Object.keys(D.days).sort(), today = days[days.length - 1], prev = days[days.length - 2];
+  const shop = st.tab === 'it', D = exData(shop ? 'itunes' : 'music'), days = Object.keys(D.days).sort(), today = days[days.length - 1], prev = days[days.length - 2];
   const cKey = $('exCtry').dataset.s = shop ? 'xJ' : 'xC'; // the store has no Korean chart, so it keeps its own country choice
   koSeg(cKey, D.countries); koSeg('xK', [['albums', 'Albums'], ['songs', 'Songs']]); if (shop) koSeg('xS', [['', 'All genres'], ['51', 'K-Pop']]);
   document.querySelector('.seg[data-s="xS"]').hidden = !shop;
-  const c = st[cKey], k = st.xK, cn = D.countries.find(x => x[0] === c)[1], kn = k === 'albums' ? 'albums' : 'songs', kp = shop && st.xS === '51';
+  koSeg('xD', [['a', 'A · One title'], ['b', 'B · Rank grid'], ['c', 'C · By artist']]); koSeg('xP', [['30', '1M'], ['90', '3M'], ['all', 'All']]);
+  const c = st[cKey], k = st.xK, cn = D.countries.find(x => x[0] === c)[1], kn = k === 'albums' ? 'albums' : 'songs', kp = shop && st.xS === '51', des = st.xD;
   const list = d => (d && (D.days[d][c] || {})[k + (kp ? '51' : '')]) || null, at = (d, id) => { const l = list(d); if (!l) return null; const i = l.indexOf(id); return i < 0 ? 101 : i + 1; }; // 101 = outside the top 100, null = not collected
   const top = list(today) || [], it = id => D.items[id] || ['', '', ''];
-  const shown = top;
+  const dshow = st.xP === 'all' ? days : days.slice(-st.xP), inTop = (d, id) => { const v = at(d, id); return v === null || v > 100 ? null : v; };
   const hist = id => days.map(d => at(d, id)).filter(v => v !== null && v <= 100);
   const move = id => { const a = at(today, id), b = at(prev, id); if (b === null) return {t: '–', c: 'n', x: null}; if (b > 100) return {t: 'new', c: 'n kup', x: 'new'};
     return a === b ? {t: '0', c: 'n', x: {v: 0, d: 0}} : {t: (b > a ? '▲ ' : '▼ ') + Math.abs(b - a), c: 'n ' + (b > a ? 'kup' : 'kdn'), x: {v: b - a, d: 0}}; };
-  const rows = shown.map(id => { const x = it(id), h = hist(id);
-    return [String(at(today, id)), move(id), exCell(x[0], 'w'), exCell(x[1]), exCell(x[2] || '–', '', x[2]), {t: String(Math.min(...h)), c: 'n', x: {v: Math.min(...h), d: 0}}, {t: String(h.length), c: 'n', x: {v: h.length, d: 0}}]; });
-  const head = [['Rank'], ['Change', '1 day'], [k === 'albums' ? 'Album' : 'Song'], ['Artist'], ['Released'], ['Best', `since ${days[0].slice(5)}`], [shop ? 'Days on chart' : 'Days in top 100', `of ${days.length}`]];
-  koTable(head, rows, 1000, 'ex');
-  [...$('exTable').tHead.rows[0].cells].forEach((th, i) => { if ([0, 1, 5, 6].includes(i)) th.className = 'n'; }); [...$('exTable').tBodies[0].rows].forEach(r => r.cells[0].className = 'n');
-  grids.ex = {src: shop ? 'Apple iTunes Store' : 'Apple Music', file: shop ? `iTunes_top_${kp ? 'KPop_' : ''}${kn}_${cn}_${today}` : `AppleMusic_most_played_${kn}_${cn}_${today}`, head: head.map(h => h[0] + (h[1] ? ` (${h[1]})` : '')), rows: rows.map(r => [{v: +r[0], d: 0}, ...r.slice(1).map(x => x.x ?? null)])};
+  // a small line of the last 30 days beside each title (1 at the top; a break = outside the chart)
+  const spark = id => { const ds = days.slice(-30), W = 84, H = 20; if (ds.length < 2) return '';
+    let p = '', on = false; ds.forEach((d, i) => { const v = inTop(d, id); if (v === null){ on = false; return; } p += `${on ? 'L' : 'M'}${(i / (ds.length - 1) * (W - 4) + 2).toFixed(1)} ${((v - 1) / 99 * (H - 4) + 2).toFixed(1)}`; on = true; });
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block"><path d="${p}" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-linecap="round"/></svg>`; };
   $('exTtl').innerHTML = `<h2>${shop ? `Best-selling ${kp ? 'K-Pop ' : ''}${kn} on the iTunes Store` : `Most played ${kn} on Apple Music`}: ${esc(cn)}</h2><span class="sub" style="margin:0">${today} · top ${shop ? top.length : 100}</span>`;
-  // chart: the first 8 of the list shown, by day
-  const pick = shown.slice(0, 8);
-  if (days.length < 2){ noData('exFig', 'The chart starts on the second day of collection.'); $('exLeg').innerHTML = ''; }
-  else if (!pick.length){ noData('exFig', 'Nothing in the top 100 today.'); $('exLeg').innerHTML = ''; }
-  else {
-    $('exLeg').innerHTML = pick.map((id, i) => `<span><i class="ln" style="background:var(--c${i + 1})"></i>${esc(it(id)[0])}</span>`).join('');
-    chart('exFig', {labels: days, stacks: [], noZero: true, yUnit: 'rank', yFmt: t => String(Math.max(1, -t)), lines: pick.map((id, i) => ({color: `var(--c${i + 1})`, w: 1.8, v: days.map(d => { const v = at(d, id); return v === null || v > 100 ? null : -v; })})),
-      tipRows: j => pick.map(id => { const v = at(days[j], id); return `${it(id)[0]}: ${v === null ? '–' : v > 100 ? '100+' : v}`; })});
+  const src = shop ? 'Apple iTunes Store' : 'Apple Music', fname = shop ? `iTunes_top_${kp ? 'KPop_' : ''}${kn}_${cn}` : `AppleMusic_most_played_${kn}_${cn}`;
+  $('exFig').hidden = des === 'b'; $('exGrid').hidden = des !== 'b'; $('exLeg').innerHTML = ''; $('exTable').onclick = null;
+  const rankTable = pickable => {
+    const rows = top.map(id => { const x = it(id), h = hist(id);
+      return [String(at(today, id)), move(id), exCell(x[0], 'w'), exCell(x[1]), exCell(x[2] || '–', '', x[2]), {t: spark(id), x: undefined}, {t: String(Math.min(...h)), c: 'n', x: {v: Math.min(...h), d: 0}}, {t: String(h.length), c: 'n', x: {v: h.length, d: 0}}]; });
+    const head = [['Rank'], ['Change', '1 day'], [k === 'albums' ? 'Album' : 'Song'], ['Artist'], ['Released'], ['Trend', '30 days'], ['Best', `since ${days[0].slice(5)}`], [shop ? 'Days on chart' : 'Days in top 100', `of ${days.length}`]];
+    koTable(head, rows, 20, 'ex');
+    [...$('exTable').tHead.rows[0].cells].forEach((th, i) => { if ([0, 1, 6, 7].includes(i)) th.className = 'n'; });
+    [...$('exTable').tBodies[0].rows].forEach((r, i) => { r.cells[0].className = 'n'; if (pickable){ r.className = 'it' + (top[i] === sel ? ' on' : ''); r.dataset.g = top[i]; } });
+    if (pickable) $('exTable').onclick = e => { const r = e.target.closest('tr[data-g]'); if (r){ st.xSel = r.dataset.g; renderEx(); } };
+    const ex = [0, 1, 2, 3, 4, 6, 7];
+    grids.ex = {src, file: `${fname}_${today}`, head: ex.map(i => head[i][0] + (head[i][1] ? ` (${head[i][1]})` : '')), rows: rows.map(r => ex.map(i => i ? r[i].x ?? null : {v: +r[0], d: 0}))};
+  };
+  const sel = top.includes(st.xSel) ? st.xSel : top[0];
+  if (des === 'a'){ // one title at a time: its rank by day; the table below picks the title
+    rankTable(true);
+    if (!sel || days.length < 2) noData('exFig', sel ? 'The chart starts on the second day of collection.' : 'No chart today.');
+    else {
+      const h = hist(sel);
+      $('exLeg').innerHTML = `<span><i class="ln" style="background:var(--acc)"></i><b>${esc(it(sel)[0])}</b>&nbsp;· ${esc(it(sel)[1])}</span><span>Now ${at(today, sel)} · Best ${Math.min(...h)} · ${h.length} of ${days.length} days on the chart</span>`;
+      chart('exFig', {labels: dshow, stacks: [], noZero: true, yUnit: 'rank', yFmt: t => String(Math.max(1, -t)), lines: [{color: 'var(--acc)', w: 2.4, v: dshow.map(d => { const v = inTop(d, sel); return v === null ? null : -v; })}],
+        tipRows: j => { const v = at(dshow[j], sel); return [`${it(sel)[0]}: ${v === null ? '–' : v > 100 ? 'outside' : v}`]; }});
+    }
+  } else if (des === 'b'){ // the top 10 of today against time: days, or weeks / months once there are many (best rank of the week or month)
+    rankTable(false);
+    const unit = dshow.length <= 14 ? 'd' : dshow.length <= 26 * 7 ? 'w' : 'm', wk = d => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return t.toISOString().slice(0, 10); };
+    const key = d => unit === 'd' ? d : unit === 'w' ? wk(d) : d.slice(0, 7), cols = [...new Set(dshow.map(key))];
+    const best = (id, col) => { const v = dshow.filter(d => key(d) === col).map(d => inTop(d, id)).filter(x => x !== null); return v.length ? Math.min(...v) : null; };
+    const cell = v => v === null ? '<td class="n" style="color:var(--mute)">–</td>' : `<td class="n" style="background:color-mix(in srgb, var(--acc) ${Math.round(75 * (1 - Math.log(v) / Math.log(100)))}%, transparent)">${v}</td>`;
+    $('exGrid').innerHTML = `<table class="txt"><thead><tr><th>${k === 'albums' ? 'Album' : 'Song'}</th><th>Artist</th>${cols.map(x => `<th class="n">${unit === 'm' ? x : x.slice(5)}</th>`).join('')}</tr></thead><tbody>`
+      + top.slice(0, 10).map(id => `<tr><td>${esc(it(id)[0])}</td><td>${esc(it(id)[1])}</td>${cols.map(x => cell(best(id, x))).join('')}</tr>`).join('') + '</tbody></table>';
+    $('exLeg').innerHTML = `<span>Today's top 10 · rank per ${unit === 'd' ? 'day' : unit === 'w' ? 'week (best rank, week starting)' : 'month (best rank)'} · darker = higher · – = outside the chart</span>`;
+  } else { // by artist: how many titles each artist has on the chart
+    const cnt = d => { const m = new Map(); (list(d) || []).forEach((id, i) => { const a = it(id)[1], o = m.get(a) || {n: 0, best: i + 1}; o.n++; m.set(a, o); }); return m; };
+    const per = new Map(days.map(d => [d, cnt(d)])), now = per.get(today), arts = [...now.keys()].sort((a, b) => now.get(b).n - now.get(a).n || now.get(a).best - now.get(b).best);
+    const avg = (a, n) => { const ds = days.slice(-n); return ds.reduce((s, d) => s + ((per.get(d).get(a) || {}).n || 0), 0) / ds.length; };
+    const pick = arts.slice(0, 6);
+    if (days.length < 2) noData('exFig', 'The chart starts on the second day of collection.');
+    else { $('exLeg').innerHTML = pick.map((a, i) => `<span><i class="ln" style="background:var(--c${i + 1})"></i>${esc(a)}</span>`).join('');
+      chart('exFig', {labels: dshow, stacks: [], yUnit: kn, yFmt: t => Number.isInteger(t) ? String(t) : '', lines: pick.map((a, i) => ({color: `var(--c${i + 1})`, w: 1.8, v: dshow.map(d => (per.get(d).get(a) || {}).n || 0)})),
+        tipRows: j => pick.map(a => `${a}: ${(per.get(dshow[j]).get(a) || {}).n || 0}`)}); }
+    const head = [['Artist'], [k === 'albums' ? 'Albums on the chart' : 'Songs on the chart', 'today'], ['Best rank', 'today'], ['Average', '7 days'], ['Average', '30 days'], ['Days with a title', `of ${days.length}`]];
+    const rows = arts.map(a => { const n = days.filter(d => per.get(d).has(a)).length; return [a, {t: String(now.get(a).n), c: 'n', x: {v: now.get(a).n, d: 0}}, {t: String(now.get(a).best), c: 'n', x: {v: now.get(a).best, d: 0}}, {t: koN(avg(a, 7), 1), c: 'n', x: koC(avg(a, 7), 1)}, {t: koN(avg(a, 30), 1), c: 'n', x: koC(avg(a, 30), 1)}, {t: String(n), c: 'n', x: {v: n, d: 0}}]; });
+    koTable(head, rows, 20, 'ex'); [...$('exTable').tHead.rows[0].cells].forEach((th, i) => { if (i) th.className = 'n'; });
+    grids.ex = {src, file: `${fname}_by_artist_${today}`, head: head.map(h => h[0] + (h[1] ? ` (${h[1]})` : '')), rows: rows.map(r => [r[0], ...r.slice(1).map(x => x.x)])};
   }
   $('exNote').textContent = shop ? `Order by paid downloads on the iTunes Store in ${cn}; Apple gives the rank only, no sales figures, and only the current chart, so the history starts on ${days[0]}. Read once a day at 09:30 in Korea. K-Pop = Apple's K-Pop genre chart. Apple lists up to 100, often fewer. Korea has no iTunes music store.`
     : `Order by plays on Apple Music in ${cn}; Apple gives the rank only, no play counts, and only the current chart, so the history starts on ${days[0]}. Read once a day at 09:30 in Korea; one chart per day. `;
@@ -3701,7 +3742,7 @@ function renderEx(){
   const s = exSec(), D = EX[s], nm = s === 'music' ? 'Apple Music' : s === 'itunes' ? 'iTunes' : 'FDA';
   $('exStat').innerHTML = D ? `<span>Last updated ${kstUtc(D.updated)}</span><span>Data to <b>${(s !== 'fda' ? Object.keys(D.days).sort().pop() : (D.rows[0] || [])[0]) || '–'}</b></span>`
     : EX.err[s] ? `<span style="color:var(--yoy)">Could not read ${nm} data (${esc(EX.err[s])}).</span>` : `<span>No ${nm} data yet. Press Update (takes about a minute).</span>`;
-  $('exBarA').hidden = s === 'fda' || !D; $('exBarB').hidden = s !== 'fda' || !D;
+  $('exBarA').hidden = $('exBarD').hidden = s === 'fda' || !D; if (s === 'fda'){ $('exFig').hidden = false; $('exGrid').hidden = true; $('exTable').onclick = null; } $('exBarB').hidden = s !== 'fda' || !D;
   $('exSrc').textContent = 'Source: ' + (s === 'music' ? 'Apple Music (most played charts)' : s === 'itunes' ? 'Apple iTunes Store (top charts)' : 'US Food and Drug Administration (openFDA)');
   if (!D){ $('exTtl').innerHTML = $('exNote').textContent = ''; return koNone(EX.err[s] ? 'Could not read the data file.' : 'No data yet. Press Update.', 'ex'); }
   (s === 'fda' ? exFda : exMusic)();
