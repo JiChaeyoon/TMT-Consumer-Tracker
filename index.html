@@ -193,13 +193,13 @@ tbody tr:hover td{background:var(--hl)}
 body{font-family:"Mona Sans","Segoe UI","Malgun Gothic",sans-serif}
 table,.big,.kch,.kstat,.ishead,svg text,.tip,.stat{font-variant-numeric:tabular-nums;font-kerning:none} /* Mona Sans kerning hides the decimal point in e.g. 1.7 */
 /* One site name on a plain bar; under it the industries on a solid bar in the industry's own colour (always in view), then
-   the sections. Neon colours with dark text on them: K-Beauty blue, K-Pop pink, Games coral, K-Medical Aesthetics lime, Telco purple, Internet yellow, Home teal green. --acc = links (readable on the page background). */
+   the sections. Neon colours with dark text on them: K-Beauty blue, K-Pop pink, Games crimson (deeper than the others, so with white text), K-Medical Aesthetics lime, Telco purple, Internet yellow, Home teal green. --acc = links (readable on the page background). */
 :root[data-ind=kbeauty],.ik-beauty{--bar:#1fa8ff;--navy:#1fa8ff;--tab:#1fa8ff;--acc:#5cc0ff;--hl:rgba(31,168,255,.2)}
 :root[data-theme=light][data-ind=kbeauty],:root[data-theme=light] .ik-beauty{--tab:#0a8be0;--acc:#0067c5;--hl:rgba(31,168,255,.1)}
 :root[data-ind=kpop],.ik-kpop{--bar:#ff3fa8;--navy:#ff3fa8;--tab:#ff3fa8;--acc:#ff7cc3;--hl:rgba(255,63,168,.2)}
 :root[data-theme=light][data-ind=kpop],:root[data-theme=light] .ik-kpop{--tab:#ff3fa8;--acc:#c4006d;--hl:rgba(255,63,168,.1)}
-:root[data-ind=games],.ik-kgame{--bar:#ff7a5c;--navy:#ff7a5c;--tab:#ff7a5c;--acc:#ff9a82;--hl:rgba(255,122,92,.2)}
-:root[data-theme=light][data-ind=games],:root[data-theme=light] .ik-kgame{--tab:#f0553a;--acc:#b8321c;--hl:rgba(255,122,92,.12)}
+:root[data-ind=games],.ik-kgame{--bar:#dc143c;--navy:#dc143c;--tab:#f03a5c;--acc:#ff6b84;--hl:rgba(220,20,60,.22)}
+:root[data-theme=light][data-ind=games],:root[data-theme=light] .ik-kgame{--tab:#dc143c;--acc:#b00f30;--hl:rgba(220,20,60,.1)}
 :root[data-ind=kmedical],.ik-kmed{--bar:#b6ff1a;--navy:#b6ff1a;--tab:#b6ff1a;--acc:#b9f53d;--hl:rgba(182,255,26,.18)}
 :root[data-theme=light][data-ind=kmedical],:root[data-theme=light] .ik-kmed{--tab:#6fa800;--acc:#476b00;--hl:rgba(140,210,0,.14)}
 :root[data-ind=telco],.ik-telco{--bar:#b45cff;--navy:#b45cff;--tab:#b45cff;--acc:#cb8dff;--hl:rgba(180,92,255,.2)}
@@ -303,6 +303,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
 .card h2.tttl{font-size:17px;margin:18px 0 0}
 .ishead,.kq{margin-top:18px}.ishead .big,.kq .big{font-size:30px;font-weight:600}
 :root[data-ind] :is(.inds button:not(.on),nav button.on,nav button.on:hover,.btn.go,.gthead .btn.go,.ctl .cnt,.toast){color:#0b0f14}
+:root[data-ind=games] :is(.inds button:not(.on),nav button.on,nav button.on:hover,.btn.go,.gthead .btn.go,.ctl .cnt,.toast){color:#fff}
 @media(max-width:1000px){.keys{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){h1{font-size:17px}.iconbtn{padding:5px 9px}.inds{gap:0}.inds button{font-size:14px;padding:9px 11px 10px}h1{font-size:min(17px,4.15vw)}.top .wrap{gap:0 8px;flex-wrap:nowrap}.iconbtn{padding:5px 8px}.htools{gap:6px;flex:none}.seg button{white-space:normal;text-align:left}#koOne{white-space:normal!important}#koOneB{margin-top:4px}.inds .wide{display:none}.keys>.kf>.kl{width:100%}.secs button,.secs button.on{font-size:14px;padding:7px 12px 11px}}
 </style>
