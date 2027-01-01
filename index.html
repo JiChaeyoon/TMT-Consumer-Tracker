@@ -242,6 +242,7 @@ h1 a{color:inherit;text-decoration:none}
 .corh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:18px 0 2px;font-size:14px}.corh span{color:var(--mute)}.corh span b{color:var(--ink);font-size:17px;margin-left:3px}.corh small{color:var(--mute);font-size:12px}
 #gmList tr.it{cursor:pointer}#gmList td:nth-child(2),#gmList th:nth-child(2){text-align:left}#gmList tr.on td{background:var(--hl)}
 #exTable tr.it{cursor:pointer}#exTable tr.it:hover td,#exTable tr.on td{background:linear-gradient(var(--hl),var(--hl)),var(--card)}#exTable tr.on td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+#nwTable.txt td,#nwTable.txt th{text-align:left}#nwTable.txt .w{white-space:normal;min-width:280px}#nwTable.txt td:first-child{white-space:nowrap}.nwsample{margin:0 0 12px;padding:8px 12px;border:1px solid var(--yoy);border-radius:6px;color:var(--yoy);font-size:13px}.kf.nk{gap:6px 14px;flex-wrap:wrap}.kf.nk input{width:150px}.hapi .htab td .kf.nk{flex-direction:column;align-items:flex-start;gap:6px}.hapi .htab td .kf.nk input{width:260px}@media(max-width:600px){#nwTable.txt .w{min-width:150px}#nwTable.txt td:nth-child(4),#nwTable.txt th:nth-child(4){display:none}#nwTable.txt td:first-child{white-space:normal;width:78px}#nwTable.txt td:nth-child(2){white-space:normal}}
 #exTable.txt td,#exTable.txt th{text-align:left}#exTable.txt .n{text-align:right}#exTable.txt .w{white-space:normal;min-width:220px}#exTable.txt .w2{white-space:normal;min-width:130px;max-width:280px}
 #ctTable.txt td,#ctTable.txt th{text-align:left}#ctTable.txt .n{text-align:right}#ctTable.txt .w{white-space:normal;min-width:240px}#ctTable.txt .w2{white-space:normal;min-width:150px}
 #hCards .htab th:nth-child(1){width:17%}.htab th:nth-child(2){width:27%}.htab th:nth-child(3){width:11%}
@@ -315,7 +316,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
 </div></header>
 <div class="indbar"><div class="wrap inds" id="inds" role="group" aria-label="Industry"></div></div>
 <div class="secbar" id="secbar"><div class="wrap">
-  <div class="secs" id="secs"><button type="button" data-sec="krx">Stocks</button><button type="button" data-sec="dart">DART</button><button type="button" data-sec="trade">Exports / Imports</button><button type="button" data-sec="search">Google Search</button><button type="button" data-sec="mfds">MFDS</button><button type="button" data-sec="kosis">KOSIS</button><button type="button" data-sec="concert">KOPIS</button><button type="button" data-sec="steam">Steam</button><button type="button" data-sec="appstore">App Store</button><button type="button" data-sec="music">Apple Music</button><button type="button" data-sec="fda">FDA</button></div>
+  <div class="secs" id="secs"><button type="button" data-sec="krx">Stocks</button><button type="button" data-sec="dart">DART</button><button type="button" data-sec="trade">Exports / Imports</button><button type="button" data-sec="search">Google Search</button><button type="button" data-sec="mfds">MFDS</button><button type="button" data-sec="kosis">KOSIS</button><button type="button" data-sec="concert">KOPIS</button><button type="button" data-sec="steam">Steam</button><button type="button" data-sec="appstore">App Store</button><button type="button" data-sec="music">Apple Music</button><button type="button" data-sec="fda">FDA</button><button type="button" data-sec="news">News</button></div>
 </div></div>
 
 <main class="wrap">
@@ -324,9 +325,10 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
     <div class="kf"><span class="kl">DART API key</span><span id="dkeyBox" class="kf"></span></div>
     <div class="kf"><span class="kl">KOSIS API key</span><span id="okeyBox" class="kf"></span></div>
     <div class="kf"><span class="kl">KOPIS API key</span><span id="pkeyBox" class="kf"></span></div>
+    <div class="kf"><span class="kl">Naver news keys</span><span id="nkeyBox" class="kf nk"><span id="nidBox" class="kf"></span><span id="nsecBox" class="kf"></span></span></div>
     <div class="kf"><span class="kl">GitHub token</span><span id="tokBox" class="kf"></span></div>
     <span class="knote">Saved in this browser only</span>
-    <div class="khelp" id="tokHelp" hidden>The GitHub token lets this page update Google Trends, DART, KOSIS, KOPIS, Steam and App Store (the DART, KOSIS and KOPIS keys are saved, encrypted, as GitHub secrets) and share loaded customs data with other PCs. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token</a>: Repository access → Only select repositories → this repository; Permissions → Actions: Read and write, Contents: Read and write, and Secrets: Read and write (for the DART, KOSIS and KOPIS keys). Then paste it above. GitHub shows the token only once; if you lost it, open the token on GitHub and press Regenerate token.</div>
+    <div class="khelp" id="tokHelp" hidden>The GitHub token lets this page update Google Trends, DART, KOSIS, KOPIS, Steam, App Store and News (the DART, KOSIS, KOPIS and Naver keys are saved, encrypted, as GitHub secrets) and share loaded customs data with other PCs. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token</a>: Repository access → Only select repositories → this repository; Permissions → Actions: Read and write, Contents: Read and write, and Secrets: Read and write (for the DART, KOSIS and KOPIS keys). Then paste it above. GitHub shows the token only once; if you lost it, open the token on GitHub and press Regenerate token.</div>
   </section>
   <section id="v-home" hidden>
     <div class="hhead">
@@ -335,7 +337,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
     </div>
     <div id="hCards"></div>
     <section class="card hcard hapi" id="hApi">
-      <div class="hct"><h3>Data sources</h3><span class="hnote">Keys are saved in this browser. The data.go.kr, DART, KOSIS and KOPIS keys are also stored encrypted on GitHub, where the updates run.</span></div>
+      <div class="hct"><h3>Data sources</h3><span class="hnote">Keys are saved in this browser. The data.go.kr, DART, KOSIS, KOPIS and Naver keys are also stored encrypted on GitHub, where the updates run.</span></div>
       <div class="hscroll"><table class="htab"><thead><tr><th>API</th><th>Source</th><th>Used in</th><th>Key</th></tr></thead><tbody id="hApiRows"></tbody></table></div>
       <div id="hApiHelp"></div>
     </section>
@@ -358,6 +360,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
     <button data-tab="ga" data-sec="appstore" type="button">Top grossing rank</button>
     <button data-tab="am" data-sec="music" type="button">Apple Music most played</button><button data-tab="it" data-sec="music" type="button">iTunes top sales</button>
     <button data-tab="fd" data-sec="fda" type="button">Clearances &amp; approvals</button>
+    <button data-tab="nw" data-sec="news" type="button">Headlines</button>
   </nav>
   <section class="card" id="qCard">
     <div class="q">
@@ -757,6 +760,22 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
       </div>
     </div>
   </section>
+  <section id="v-nw" hidden>
+    <div class="card">
+      <div class="run" id="nwRun" hidden></div>
+      <div class="gthead"><span class="stat" id="nwStat">Loading…</span><span id="nwUpd" class="upd"></span></div>
+      <div class="nwsample" id="nwSample" hidden>Sample rows that show the layout only. They are not real articles. Real headlines appear once the Naver keys are saved under API keys and Update is pressed.</div>
+      <div class="bar"><div class="seg" data-s="nG"></div></div>
+      <div class="scroll" style="margin-top:14px"><table id="nwTable" class="txt"></table></div>
+      <button class="btn sm morebtn" id="nwMore" type="button" hidden></button>
+      <div class="note" id="nwNote"></div>
+      <div class="tools">
+        <button class="btn sm" data-copy="nw" type="button">Copy table</button>
+        <button class="btn sm" data-xlsx="nw" type="button">Download Excel</button>
+        <span class="src" id="nwSrc">Source: Naver News Search</span>
+      </div>
+    </div>
+  </section>
 </main>
 <textarea id="copyOut" readonly aria-hidden="true" tabindex="-1"></textarea>
 <div class="toast" id="toast"></div>
@@ -772,7 +791,7 @@ const CONCURRENCY = 4;
 // themselves are shared. `hash` is the industry's own address (…/#kpop) and `file` starts its Excel file names. Data files are in `dir`, and what the browser remembers is kept apart by K() below.
 const IND = [
   // no customs data (games are not shipped as goods), so no Exports / Imports and no Search vs exports
-  {id: 'kgame', hash: 'games', old: 'kgame', name: 'Game', file: 'Game_', dir: 'data/kgame/', secs: ['krx','dart','steam','appstore','search','kosis'], ko: ['km','kt','ki'],
+  {id: 'kgame', hash: 'games', old: 'kgame', name: 'Game', file: 'Game_', dir: 'data/kgame/', secs: ['krx','dart','steam','appstore','search','kosis','news'], ko: ['km','kt','ki'],
     bok: {tab: 'Game trade', name: 'game', kr: '게임산업', file: 'game', note: 'It counts what Korean game companies earn from and pay to other countries (licences, royalties, services). '},
     hs: [], cnTop: [], cnTopName: '', sel: {hs: [], cn: []}, view: {gtP: 'PC & console games'},
     cos: [{k: 'NC', code: '036570', mkt: 'KOSPI'}, {k: 'Krafton', code: '259960', mkt: 'KOSPI'}, {k: 'Pearl Abyss', code: '263750', mkt: 'KOSDAQ'}, {k: 'Shift Up', code: '462870', mkt: 'KOSPI'},
@@ -785,13 +804,13 @@ const IND = [
     gtHide: ['Subnautica: Below Zero','Last Epoch','Dinkum','MIMESIS'], // small games left off the screen (still collected)
     sx: [], sxPanel: '', sxHint: ''},
   // Coupang is listed in New York: its results come from the SEC (US$), and it has no Stocks page
-  {id: 'net', hash: 'internet', name: 'Internet', file: 'Internet_', dir: 'data/net/', secs: ['kosis','krx','dart','search'], ko: ['no','nr','nx','np','na'],
+  {id: 'net', hash: 'internet', name: 'Internet', file: 'Internet_', dir: 'data/net/', secs: ['kosis','krx','dart','search','news'], ko: ['no','nr','nx','np','na'],
     hs: [], cnTop: [], cnTopName: '', sel: {hs: [], cn: []}, view: {tab: 'no', gtP: 'Platforms', gtG: 'Korea'},
     cos: [{k: 'Naver', code: '035420', mkt: 'KOSPI'}, {k: 'Kakao', code: '035720', mkt: 'KOSPI'}],
     gt: [['Platforms','naver'],['Online shopping','gmarket'],['Online shopping','lotte on'],['AI services','chatgpt'],['AI services','claude'],['AI services','naver ai']], mom: ['Platforms','Online shopping','AI services'], momName: 'service',
     gtOff: [], gtBase: ['Coupang','ChatGPT'],
     sx: [], sxPanel: '', sxHint: ''},
-  {id: 'kpop', hash: 'kpop', name: 'K-Pop', file: 'KPop_', dir: 'data/kpop/', secs: ['trade','search','dart','krx','kosis','concert','music'], ko: ['km','ox'],
+  {id: 'kpop', hash: 'kpop', name: 'K-Pop', file: 'KPop_', dir: 'data/kpop/', secs: ['trade','search','dart','krx','kosis','concert','music','news'], ko: ['km','ox'],
     ox: {name: 'albums, videos and instruments', kr: '음반·비디오·악기', share: 'Group share', file: 'albums', df: false},
     hs: [{g: 'Albums (8523)', items: [['8523491040','Albums (CD)'],['8523491030','Music video discs (DVD, Blu-ray)'],['8523802030','Vinyl & other audio']]}],
     // Korean album export markets, first half of 2026 rank (Korea Customs Service / press)
@@ -802,12 +821,12 @@ const IND = [
     gt: [['Boy groups','bts'],['Girl groups','blackpink'],['K-pop','k-pop']], mom: ['Boy groups','Girl groups'], momName: 'group',
     bok: {tab: 'Music trade', name: 'music', kr: '음악산업', file: 'music', note: 'Physical albums cleared by customs are in Exports / Imports. '},
     sx: [['kp','K-pop search']], sxPanel: 'K-pop', sxHint: 'Albums 8523491040'},
-  {id: 'telco', hash: 'telco', name: 'Telco', file: 'Telco_', dir: 'data/telco/', secs: ['kosis','krx','dart','search'], ko: ['ts','tt','tf','ti'],
+  {id: 'telco', hash: 'telco', name: 'Telco', file: 'Telco_', dir: 'data/telco/', secs: ['kosis','krx','dart','search','news'], ko: ['ts','tt','tf','ti'],
     hs: [], cnTop: [], cnTopName: '', sel: {hs: [], cn: []}, view: {tab: 'ts', gtP: 'Carriers', gtG: 'Korea', oP: 'All'},
     cos: [{k: 'SKT', code: '017670', mkt: 'KOSPI'}, {k: 'KT', code: '030200', mkt: 'KOSPI'}, {k: 'LG U+', code: '032640', mkt: 'KOSPI'}],
     gt: [['Carriers','sk telecom']], mom: ['Carriers'], momName: 'carrier',
     sx: [], sxPanel: '', sxHint: ''},
-  {id: 'beauty', hash: 'kbeauty', name: 'K-Beauty', file: 'KBeauty_', dir: 'data/', secs: ['trade','search','dart','krx','mfds','kosis'], ko: ['oo','ox','or','oa'],
+  {id: 'beauty', hash: 'kbeauty', name: 'K-Beauty', file: 'KBeauty_', dir: 'data/', secs: ['trade','search','dart','krx','mfds','kosis','news'], ko: ['oo','ox','or','oa'],
     ox: {name: 'cosmetics', kr: '화장품', share: 'Cosmetics share', file: 'cosmetics', df: true},
     hs: [
   {g:'Cosmetics & perfume (3303–3304)', items:[
@@ -824,7 +843,7 @@ const IND = [
   {k: 'Cosmax', code: '192820', mkt: 'KOSPI'}, {k: 'Kolmar Korea', code: '161890', mkt: 'KOSPI'}, {k: 'Cosmecca Korea', code: '241710', mkt: 'KOSDAQ'}],
     gt: [['K-beauty brands','medicube'],['K-beauty','k-beauty'],['K-culture','korean drama']], mom: ['K-beauty brands'], momName: 'brand',
     sx: [['kb','K-beauty search'],['kc','K-culture index']], sxPanel: 'K-beauty', sxHint: 'Cosmetics 3304'},
-  {id: 'kmed', hash: 'kmedical', name: 'K-Medical Aesthetics', file: 'KMedical_', dir: 'data/kmed/', secs: ['trade','krx','dart','search','kosis','fda'], ko: ['oc','oi'],
+  {id: 'kmed', hash: 'kmedical', name: 'K-Medical Aesthetics', file: 'KMedical_', dir: 'data/kmed/', secs: ['trade','krx','dart','search','kosis','fda','news'], ko: ['oc','oi'],
     hs: [{g: 'Injectables & devices', items: [['3002491000','Botulinum toxin'],['901890','Medical & aesthetic devices']]}],
     recent: true, // an update asks only for last year and this year (see custPlan)
     join: {'3002491000': ['3002903090']}, oldTo: '2021-12', // toxin had the code 3002.90.3090 (3002.90 at 6 digits) until 2021
@@ -3728,9 +3747,48 @@ function renderEx(){
 }
 $('exMore').onclick = () => { st.more = !st.more; renderEx(); };
 
+/* ---------- News section: the newest headlines of the industry and its companies, from Naver news search ---------- */
+// Naver needs a key pair and does not answer web pages, so .github/workflows/news.yml runs scripts/fetch_news.py (repository secrets
+// NAVER_CLIENT_ID / NAVER_CLIENT_SECRET) every half hour and on Update. The lists are not in this branch: the job publishes them as the single
+// commit of the branch "news", replaced each time, so only the current headlines exist and no history of them. Headline, link and time only.
+const NW = {data: {}, err: {}, on: {}};
+const NW_AT = (() => { const h = location.hostname.match(/^([\w-]+)\.github\.io$/), r = location.pathname.split('/')[1]; return h && r ? `https://raw.githubusercontent.com/${h[1]}/${r}/news/` : 'data/news/'; })(); // a preview reads sample files beside the page
+const nwPath = I => NW_AT + I.id + '.json';
+const NID = {box: 'nidBox', k: 'naver_id', ph: 'Client ID', empty: 'Paste the Naver Client ID first', done: 'Naver Client ID saved in this browser', after: () => nwKeys()};
+const NSEC = {box: 'nsecBox', k: 'naver_secret', ph: 'Client Secret', empty: 'Paste the Naver Client Secret first', done: 'Naver Client Secret saved in this browser', after: () => nwKeys()};
+const nwHas = () => !!store.get('naver_id') && !!store.get('naver_secret');
+const nwPush = async () => { await secretPush('naver_id', 'NAVER_CLIENT_ID', 'Naver'); await secretPush('naver_secret', 'NAVER_CLIENT_SECRET', 'Naver'); };
+function nwKeys(){ if (!nwHas()) return; hNeedDone('naver'); nwPush().then(() => toast('Naver keys saved'), e => toast(e.message)); }
+async function nwLoad(){
+  const I = ind; if (NW.on[I.id]) return; NW.on[I.id] = true;
+  try { const r = await fetch(nwPath(I), {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status === 404 ? '' : `HTTP ${r.status}`); NW.data[I.id] = await r.json(); NW.err[I.id] = ''; }
+  catch(e){ NW.err[I.id] = e.message === 'Failed to fetch' ? '' : e.message; }
+  NW.on[I.id] = false;
+  if (st.tab === 'nw' && !home && ind === I) renderNw();
+}
+const nwTime = t => { const k = new Date(+new Date(t) + 9 * 3600e3); return isNaN(k) ? '' : `${k.getUTCFullYear()}-${pad2(k.getUTCMonth() + 1)}-${pad2(k.getUTCDate())} ${pad2(k.getUTCHours())}:${pad2(k.getUTCMinutes())}`; };
+function renderNw(){
+  const D = NW.data[ind.id], err = NW.err[ind.id];
+  $('nwStat').innerHTML = D ? `<span>Last updated ${kstUtc(D.updated)}</span>` : err ? `<span style="color:var(--yoy)">Could not read the news (${esc(err)}).</span>`
+    : `<span>No news yet. Save the Naver keys under API keys, then press Update (takes about a minute).</span>`;
+  $('nwSample').hidden = !(D && D.sample);
+  if (!D || !Array.isArray(D.groups)){ document.querySelector('.seg[data-s="nG"]').innerHTML = $('nwTable').innerHTML = $('nwNote').textContent = ''; $('nwMore').hidden = true; grids.nw = null; return; }
+  koSeg('nG', [['', 'All'], ...D.groups.map(g => [g.k, g.k])]);
+  const m = new Map(); // one row per article: a headline that names two companies is listed once, with both
+  D.groups.forEach(g => { if (st.nG && g.k !== st.nG) return; (g.items || []).forEach(it => { const o = m.get(it[2]); if (o) o.k.push(g.k); else m.set(it[2], {at: it[0], t: it[1], u: it[2], p: it[3], k: [g.k]}); }); });
+  const R = [...m.values()].sort((a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0), ok = u => /^https?:\/\//i.test(u) && !D.sample;
+  koTable([['Time (KST)'], ['Company'], ['Headline'], ['Press']], R.map(r => [nwTime(r.at), exCell(r.k.join(', ')),
+    {t: ok(r.u) ? `<a class="link" style="margin:0" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">${esc(r.t)}</a>` : esc(r.t), c: 'w'}, exCell(r.p)]), 20, 'nw');
+  $('nwNote').textContent = R.length ? 'Articles whose headline names the company or the industry, newest first. The list is replaced at every update; older articles are not kept.'
+    : `Naver's newest results have no headline that names ${st.nG || 'these companies'}.`;
+  grids.nw = R.length ? {src: 'Naver News Search', file: `News${st.nG ? '_' + st.nG : ''}${span([nwTime(R[R.length - 1].at).slice(0, 10), nwTime(R[0].at).slice(0, 10)])}`, w: 16,
+    head: ['Time (KST)', 'Company', 'Headline', 'Press', 'Link'], rows: R.map(r => [nwTime(r.at), r.k.join(', '), r.t, r.p, D.sample ? '' : r.u])} : null;
+}
+$('nwMore').onclick = () => { st.more = !st.more; renderNw(); };
+
 /* ---------- theme, tabs ---------- */
 // The key fields exist once: in the panel under the header, and on Home inside the "Data sources" table.
-const KEY_BOX = ['keyBox','dkeyBox','okeyBox','pkeyBox','tokBox'], KEY_HOLD = {};
+const KEY_BOX = ['keyBox','dkeyBox','okeyBox','pkeyBox','nkeyBox','tokBox'], KEY_HOLD = {};
 function keysPlace(){
   if (!KEY_HOLD.keyBox){
     [...KEY_BOX, 'tokHelp'].forEach(b => { KEY_HOLD[b] = $(b).parentNode; });
@@ -3753,10 +3811,10 @@ function qOpen(on){ $('qCard').classList.toggle('open', on); $('qEdit').textCont
 $('qEdit').onclick = () => qOpen(!$('qCard').classList.contains('open'));
 function applyTheme(){ $('themeBtn').textContent = document.documentElement.dataset.theme === 'light' ? 'Dark' : 'Light'; }
 $('themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; store.set('ch_theme', r.dataset.theme); applyTheme(); Object.keys(charts).forEach(drawChart); if (!home && KX_TABS.includes(st.tab)) renderKx(); };
-const secOf = t => ['gt','sx'].includes(t) ? 'search' : DTABS.includes(t) ? 'dart' : KX_TABS.includes(t) ? 'krx' : MF_TABS.includes(t) ? 'mfds' : KO_TABS.includes(t) ? 'kosis' : CT_TABS.includes(t) ? 'concert' : GM_TABS.includes(t) ? (t === 'ga' ? 'appstore' : 'steam') : t === 'am' || t === 'it' ? 'music' : t === 'fd' ? 'fda' : 'trade';
+const secOf = t => ['gt','sx'].includes(t) ? 'search' : DTABS.includes(t) ? 'dart' : KX_TABS.includes(t) ? 'krx' : MF_TABS.includes(t) ? 'mfds' : KO_TABS.includes(t) ? 'kosis' : CT_TABS.includes(t) ? 'concert' : GM_TABS.includes(t) ? (t === 'ga' ? 'appstore' : 'steam') : t === 'am' || t === 'it' ? 'music' : t === 'fd' ? 'fda' : t === 'nw' ? 'news' : 'trade';
 const tabOk = t => ind.secs.includes(secOf(t)) && (secOf(t) !== 'kosis' || ind.ko.includes(t)) && (t !== 'sx' || ind.sx.length > 0) && (t !== 'dc' || !!ind.dist); // does this industry have the tab?
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.tab; st['last_' + secOf(st.tab)] = st.tab; saveView(); render(); };
-const secTab = sec => st['last_' + sec] && tabOk(st['last_' + sec]) && st['last_' + sec] || (sec === 'search' ? 'gt' : sec === 'dart' ? 'is' : sec === 'krx' ? 'kp' : sec === 'mfds' ? 'mn' : sec === 'kosis' ? ind.ko[0] : sec === 'concert' ? 'ct' : sec === 'steam' ? 'gs' : sec === 'appstore' ? 'ga' : sec === 'music' ? 'am' : sec === 'fda' ? 'fd' : ind.dist ? 'dc' : 'trend');
+const secTab = sec => st['last_' + sec] && tabOk(st['last_' + sec]) && st['last_' + sec] || (sec === 'search' ? 'gt' : sec === 'dart' ? 'is' : sec === 'krx' ? 'kp' : sec === 'mfds' ? 'mn' : sec === 'kosis' ? ind.ko[0] : sec === 'concert' ? 'ct' : sec === 'steam' ? 'gs' : sec === 'appstore' ? 'ga' : sec === 'music' ? 'am' : sec === 'fda' ? 'fd' : sec === 'news' ? 'nw' : ind.dist ? 'dc' : 'trend');
 $('secs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const sec = b.dataset.sec; if (secOf(st.tab) === sec) return;
   st.tab = secTab(sec); saveView(); render(); };
 // where a row of tabs does not fit (phone) it scrolls sideways: keep the chosen one in view, with a bit of its neighbours
@@ -3767,10 +3825,10 @@ function render(){
   $('inds').innerHTML = segHtml([['home', 'Home'], ...IND.map(x => [x.id, x.name])], home ? 'home' : ind.id).replace(' Aesthetics<', '<span class="wide"> Aesthetics</span><'); // short on a phone
   document.title = home ? 'TMT & Consumer Tracker' : `${ind.name} – TMT & Consumer Tracker`; document.documentElement.dataset.ind = home ? 'home' : ind.hash;
   $('secbar').hidden = $('tabs').hidden = home; $('v-home').hidden = !home; keysPlace();
-  if (home){ ['dc','trend','compare','data','gt','sx','is','kx','mf','ko','ct','gm','ex'].forEach(t => $('v-' + t).hidden = true); $('qCard').hidden = true; indShow(); return homeView(); }
+  if (home){ ['dc','trend','compare','data','gt','sx','is','kx','mf','ko','ct','gm','ex','nw'].forEach(t => $('v-' + t).hidden = true); $('qCard').hidden = true; indShow(); return homeView(); }
   document.querySelectorAll('#secs button').forEach(b => { b.classList.toggle('on', b.dataset.sec === sec); b.hidden = !ind.secs.includes(b.dataset.sec); if (b.dataset.sec === 'dart') b.textContent = dartName(ind); });
   document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === st.tab); b.hidden = b.dataset.sec !== sec || !tabOk(b.dataset.tab); if (b.dataset.tab === 'km' && ind.bok) b.textContent = ind.bok.tab; });
-  ['dc','trend','compare','data','gt','sx'].forEach(t => $('v-' + t).hidden = t !== st.tab); $('v-ct').hidden = !CT_TABS.includes(st.tab); $('v-gm').hidden = !GM_TABS.includes(st.tab); $('v-ex').hidden = !EX_TABS.includes(st.tab); $('v-is').hidden = !DTABS.includes(st.tab); $('v-kx').hidden = !KX_TABS.includes(st.tab); $('v-mf').hidden = !MF_TABS.includes(st.tab); $('v-ko').hidden = !KO_TABS.includes(st.tab);
+  ['dc','trend','compare','data','gt','sx'].forEach(t => $('v-' + t).hidden = t !== st.tab); $('v-ct').hidden = !CT_TABS.includes(st.tab); $('v-gm').hidden = !GM_TABS.includes(st.tab); $('v-ex').hidden = !EX_TABS.includes(st.tab); $('v-nw').hidden = st.tab !== 'nw'; $('v-is').hidden = !DTABS.includes(st.tab); $('v-kx').hidden = !KX_TABS.includes(st.tab); $('v-mf').hidden = !MF_TABS.includes(st.tab); $('v-ko').hidden = !KO_TABS.includes(st.tab);
   $('qCard').hidden = sec !== 'trade';
   indShow();
   syncSegs();
@@ -3787,6 +3845,7 @@ function render(){
   if (CT_TABS.includes(st.tab)) renderCt();
   if (GM_TABS.includes(st.tab)) renderGm();
   if (EX_TABS.includes(st.tab)) renderEx();
+  if (st.tab === 'nw') renderNw();
   secUpd();
   requestAnimationFrame(() => Object.keys(charts).forEach(drawChart));
 }
@@ -3795,7 +3854,7 @@ function render(){
 // One row per section of each industry. Sections that download in this page ('br': data.go.kr, with the key saved in this
 // browser) run one after another; sections that run on GitHub ('gh') all start at once. Each row shows its own result as soon as it has one.
 let home = !hashInd();
-const H_SECS = [['krx','Stocks','br'],['dart','DART','gh'],['trade','Exports / Imports','br'],['search','Google Search','gh'],['mfds','MFDS','gh'],['kosis','KOSIS','gh'],['concert','KOPIS','gh'],['steam','Steam','gh'],['appstore','App Store','gh'],['music','Apple Music','gh'],['fda','FDA','gh']];
+const H_SECS = [['krx','Stocks','br'],['dart','DART','gh'],['trade','Exports / Imports','br'],['search','Google Search','gh'],['mfds','MFDS','gh'],['kosis','KOSIS','gh'],['concert','KOPIS','gh'],['steam','Steam','gh'],['appstore','App Store','gh'],['music','Apple Music','gh'],['fda','FDA','gh'],['news','News','gh']];
 // every API the site uses: src = [source, section it feeds, industries when not all of the section's have it], one line each; box = the field its key is typed into (none = no key)
 const H_API = [
   {name: 'data.go.kr', url: 'https://www.data.go.kr', box: 'keyBox', src: [['Financial Services Commission', 'krx'], ['Korea Customs Service', 'trade'], ['Ministry of Food and Drug Safety', 'mfds']]},
@@ -3808,11 +3867,12 @@ const H_API = [
   {name: 'Apple Music and iTunes charts (RSS)', url: 'https://rss.marketingtools.apple.com', box: '', src: [['Apple', 'music']]},
   {name: 'openFDA', url: 'https://open.fda.gov/apis/', box: '', src: [['US Food and Drug Administration', 'fda']]},
   {name: 'Google Trends', url: 'https://trends.google.com', box: '', src: [['Google', 'search']]},
+  {name: 'NAVER API HUB', url: 'https://guide.ncloud-docs.com/docs/apihub-overview', box: 'nkeyBox', src: [['Naver (news search)', 'news']]},
   {name: 'GitHub', url: 'https://github.com/settings/personal-access-tokens', box: 'tokBox', src: [['Not a source: runs the updates', '']]}];
 // "Stocks  K-Beauty, K-Pop"
 const hUse = ([, sec, only]) => { const R = hRows.filter(r => r.sec === sec && (!only || only.split(' ').includes(r.I.id))); return R.length ? `${esc(R[0].name)} <small>${R.length === IND.length ? 'all divisions' : R.map(r => esc(r.I.name)).join(', ')}</small>` : 'All sections that update on GitHub'; };
-const H_EST = {dart: 'about 5 min', search: '1–4 min', kosis: '2–5 min', concert: '1–4 min', mfds: '2–4 min', steam: 'about 1 min', appstore: 'about 1 min', music: 'about 1 min', fda: 'about 1 min'};
-const H_NEED = {key: 'the data.go.kr API key is missing', tok: 'the GitHub token is missing', kosis: 'the KOSIS API key is missing', kopis: 'the KOPIS API key is missing'};
+const H_EST = {dart: 'about 5 min', search: '1–4 min', kosis: '2–5 min', concert: '1–4 min', mfds: '2–4 min', steam: 'about 1 min', appstore: 'about 1 min', music: 'about 1 min', fda: 'about 1 min', news: 'about 1 min'};
+const H_NEED = {key: 'the data.go.kr API key is missing', tok: 'the GitHub token is missing', kosis: 'the KOSIS API key is missing', kopis: 'the KOPIS API key is missing', naver: 'the Naver keys are missing'};
 const H_POLL = window.H_POLL_T || 10000; // ms between looks at a GitHub run
 const hRows = IND.flatMap(I => H_SECS.filter(s => I.secs.includes(s[0])).map(s => ({key: s[0] + ':' + I.id, sec: s[0], name: s[0] === 'dart' ? dartName(I) : s[1], kind: s[2], I})));
 const HJ = {};                               // key -> {s: 'q' queued | 'run' | 'ok' | 'fail', msg, note, url, need}
@@ -3824,8 +3884,8 @@ const hBusy = k => !!HJ[k] && (HJ[k].s === 'q' || HJ[k].s === 'run');
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 const KI = (I, k) => I.id === 'beauty' ? k : `${k}_${I.id}`; // K() for any industry
 const hGet = async path => { try { const r = await fetch(path, {cache: 'no-cache'}); return r.ok ? await r.json() : null; } catch(e){ return null; } };
-const hFile = r => r.sec === 'mfds' ? MF_PATH : r.I.dir + {krx: 'krx', trade: 'customs', search: 'trends', dart: 'dart', kosis: 'kosis', concert: 'kopis', steam: 'steam', appstore: 'appstore', music: 'applemusic', fda: 'fda'}[r.sec] + '.json';
-const hAt = {krx: d => d.at, trade: d => d.at, mfds: d => d.at, dart: d => d.updated, kosis: d => d.updated, concert: d => d.updated, steam: d => d.updated, appstore: d => d.updated, music: d => d.updated, fda: d => d.updated, search: d => d.updated && d.updated.replace(' UTC', 'Z').replace(' ', 'T')};
+const hFile = r => r.sec === 'mfds' ? MF_PATH : r.sec === 'news' ? nwPath(r.I) : r.I.dir + {krx: 'krx', trade: 'customs', search: 'trends', dart: 'dart', kosis: 'kosis', concert: 'kopis', steam: 'steam', appstore: 'appstore', music: 'applemusic', fda: 'fda'}[r.sec] + '.json';
+const hAt = {krx: d => d.at, trade: d => d.at, mfds: d => d.at, dart: d => d.updated, kosis: d => d.updated, concert: d => d.updated, steam: d => d.updated, appstore: d => d.updated, music: d => d.updated, fda: d => d.updated, news: d => d.sample ? '' : d.updated, search: d => d.updated && d.updated.replace(' UTC', 'Z').replace(' ', 'T')};
 const hTo = {
   krx: (d, I) => { const l = I.cos.map(c => kxLast((d.s || {})[c.code])).sort().pop(); return l ? kxDate(l) : ''; },
   trade: d => dataMonths(d).pop() || '',
@@ -3835,7 +3895,8 @@ const hTo = {
   kosis: d => { if (d.tables){ const l = Object.values(d.tables).map(t => t.periods[t.periods.length - 1]).filter(x => /^\d{6}$/.test(x)).sort().pop(); return l ? koYm(l) : ''; } const m = Object.keys(d.online || d.svc || d.med || {}).pop(), q = Object.keys(d.cb || d.bok || {}).pop(); return m ? koYm(m) : q ? koQk(q) : ''; },
   concert: d => d.asof || '',
   steam: d => Object.keys(d.days || {}).sort().pop() || '', appstore: d => Object.keys(d.days || {}).sort().pop() || '',
-  music: d => Object.keys(d.days || {}).sort().pop() || '', fda: d => ((d.rows || [])[0] || [''])[0]};
+  music: d => Object.keys(d.days || {}).sort().pop() || '', fda: d => ((d.rows || [])[0] || [''])[0],
+  news: d => nwTime((d.groups || []).flatMap(g => (g.items || []).map(it => it[0])).sort().pop() || '')};
 function hNote(r, d){ // remember d's time and "data to" when it is newer than what was seen
   try {
     const at = +new Date(hAt[r.sec](d)) || 0;
@@ -3861,8 +3922,8 @@ async function datagoPush(){
 }
 // When each section updates by itself, in UTC as in the workflow files: t = times of day, h = every hour at that minute (p = every p minutes instead). None = only with the Update button.
 const H_AUTO = {krx: {n: 'Daily', t: ['05:40']}, search: {beauty: {n: 'Daily', t: ['21:00']}, kpop: {n: 'Daily', t: ['21:30']}, kgame: {n: 'Daily', t: ['22:00']}, kmed: {n: 'Daily', t: ['22:30']}, telco: {n: 'Daily', t: ['23:00']}, net: {n: 'Daily', t: ['23:30']}},
-  steam: {n: 'Every 30 min', h: 0, p: 30}, appstore: {n: '4 times a day', t: ['00:17', '06:17', '12:17', '18:17']}, music: {n: 'Daily', t: ['00:30']}};
-const H_WF = {krx: 'krx.yml', search: 'trends.yml', steam: 'steam-hourly.yml', appstore: 'games.yml', music: 'music.yml'}, HA = {}, HA_GOT = {}; // HA_GOT[file]: true = run list read, false = could not read it
+  steam: {n: 'Every 30 min', h: 0, p: 30}, appstore: {n: '4 times a day', t: ['00:17', '06:17', '12:17', '18:17']}, music: {n: 'Daily', t: ['00:30']}, news: {n: 'Every 30 min', h: 0, p: 30}};
+const H_WF = {krx: 'krx.yml', search: 'trends.yml', steam: 'steam-hourly.yml', appstore: 'games.yml', music: 'music.yml', news: 'news.yml'}, HA = {}, HA_GOT = {}; // HA_GOT[file]: true = run list read, false = could not read it
 const hSpec = r => { const a = H_AUTO[r.sec]; return a && (a.n ? a : a[r.I.id]); };
 // [the last time a run was due, the next time], in ms
 function hDue(a, now){
@@ -3898,7 +3959,7 @@ async function hAutoScan(){
       if (!r.ok) throw new Error(r.status);
       const runs = ((await r.json()).workflow_runs || []).filter(u => u.event === 'schedule' || /\[bot\]$/.test((u.triggering_actor || u.actor || {}).login || '')); // started by the site's clock (scripts/start_due.py), not by the Update button
       hRows.filter(x => H_WF[x.sec] === file).forEach(x => {
-        const run = runs.find(u => file === 'trends.yml' ? runInd(u) === x.I.id : x.sec !== 'appstore' || /\(all\)\s*$/.test(u.display_title || '')); // hourly game runs read Steam players only
+        const run = runs.find(u => file === 'trends.yml' ? runInd(u) === x.I.id : file === 'news.yml' ? /\(all\)\s*$/.test(u.display_title || '') : x.sec !== 'appstore' || /\(all\)\s*$/.test(u.display_title || '')); // hourly game runs read Steam players only
         if (run) HA[x.key] = {s: run.status !== 'completed' ? 'run' : run.conclusion === 'success' ? 'ok' : 'fail', at: run.run_started_at, url: run.html_url}; else delete HA[x.key];
       });
       HA_GOT[file] = true;
@@ -3944,7 +4005,7 @@ function homeView(){
   IND.forEach(I => { document.querySelector(`[data-all="${I.id}"]`).disabled = hRows.filter(r => r.I === I).every(r => hBusy(r.key)); });
 }
 // Update button and progress box of the section on screen, from the state of its Home job (sections that run on GitHub)
-const H_BOX = {search: 'gt', dart: 'is', kosis: 'ko', concert: 'ct', mfds: 'mf', steam: 'gm', appstore: 'gm', music: 'ex', fda: 'ex'};
+const H_BOX = {search: 'gt', dart: 'is', kosis: 'ko', concert: 'ct', mfds: 'mf', steam: 'gm', appstore: 'gm', music: 'ex', fda: 'ex', news: 'nw'};
 const secKey = () => home ? '' : secOf(st.tab) + ':' + ind.id;
 function secUpd(){
   const key = secKey(), box = H_BOX[key.split(':')[0]]; if (!box) return;
@@ -3975,7 +4036,7 @@ function homeRun(keys, going){ // going: {key: run} of updates that already run 
   HB.total += rows.length;
   let need = '';
   rows.forEach(r => {
-    const miss = going ? '' : r.kind === 'br' ? (getKey() ? '' : 'key') : !ghTok() ? 'tok' : r.sec === 'kosis' && !store.get('kosis_key') ? 'kosis' : r.sec === 'concert' && !store.get('kopis_key') ? 'kopis' : r.sec === 'mfds' && !getKey() && hNoKey ? 'key' : '';
+    const miss = going ? '' : r.kind === 'br' ? (getKey() ? '' : 'key') : !ghTok() ? 'tok' : r.sec === 'kosis' && !store.get('kosis_key') ? 'kosis' : r.sec === 'concert' && !store.get('kopis_key') ? 'kopis' : r.sec === 'news' && !nwHas() ? 'naver' : r.sec === 'mfds' && !getKey() && hNoKey ? 'key' : '';
     if (miss){ need = need || miss; return hDone(r, 'fail', {msg: H_NEED[miss], need: miss}); }
     HJ[r.key] = {s: 'q'}; if (going) H_GOING[r.key] = going[r.key];
     if (r.kind === 'gh') hStart(r); else HQ.push(r);
@@ -3998,7 +4059,7 @@ function hNeedDone(n){ // the missing key was saved: its "Not updated" lines go
   Object.keys(HJ).forEach(k => { if (HJ[k].need === n){ delete HJ[k]; delete HF[k]; } });
   store.set('home_fail', JSON.stringify(HF)); homeView();
 }
-function hNeed(n){ if (n === 'key') keyEditView(); else if (n === 'tok') tokOpen(); else { const o = n === 'kopis' ? PKEY : OKEY; o.edit = true; keyBox(o); keysShow(true); $(o.box).querySelector('input').focus(); } }
+function hNeed(n){ if (n === 'key') keyEditView(); else if (n === 'tok') tokOpen(); else if (n === 'naver'){ const o = store.get('naver_id') ? NSEC : NID; o.edit = true; keyBox(o); keysShow(true); $(o.box).querySelector('input').focus(); } else { const o = n === 'kopis' ? PKEY : OKEY; o.edit = true; keyBox(o); keysShow(true); $(o.box).querySelector('input').focus(); } }
 const hWhy = e => e.kind === 'network' ? 'could not reach data.go.kr from this page' : e.kind === 'limit' ? 'the daily call limit of this key is used up, try again tomorrow'
   : e.kind === 'auth' || e.kind === 'key' || /SERVICE_KEY|UNREGISTERED|Unauthorized|Forbidden/i.test(e.message) ? `the key was refused (${e.message}); check that this API is approved for the key on data.go.kr` : e.message;
 const hShared = s => s === 'ok' || !s ? '' : s === 'off' ? 'Not shared with other PCs (no GitHub token)' : s === 'err' ? 'Not shared with other PCs' : s;
@@ -4022,9 +4083,9 @@ async function hWorkflow(r, say, file, inputs, prep){
     const x = await ghFetch(`/actions/runs/${run.id}`); if (!x.ok) throw new Error(authMsg(x));
     run = await x.json();
   }
-  if (run.conclusion !== 'success') throw Object.assign(new Error(run.conclusion === 'cancelled' ? 'the run was cancelled' : r.sec === 'search' ? 'Google may have refused the requests' : ['steam', 'appstore', 'music', 'fda'].includes(r.sec) ? `the run failed on GitHub (${r.name} may not have answered)` : `the run failed on GitHub (check the ${r.sec === 'mfds' ? 'data.go.kr' : r.name} API key)`), {url: run.html_url});
+  if (run.conclusion !== 'success') throw Object.assign(new Error(run.conclusion === 'cancelled' ? 'the run was cancelled' : r.sec === 'search' ? 'Google may have refused the requests' : ['steam', 'appstore', 'music', 'fda'].includes(r.sec) ? `the run failed on GitHub (${r.name} may not have answered)` : r.sec === 'news' ? 'the run failed on GitHub (check the Naver keys, and that news search is switched on for them)' : `the run failed on GitHub (check the ${r.sec === 'mfds' ? 'data.go.kr' : r.name} API key)`), {url: run.html_url});
   // read the new file straight from the repository; the public page takes a minute or two to catch up
-  const f = await ghFetch(`/contents/${hFile(r)}?ref=main`, {headers: {Accept: 'application/vnd.github.raw+json'}});
+  const f = await ghFetch(r.sec === 'news' ? `/contents/${r.I.id}.json?ref=news` : `/contents/${hFile(r)}?ref=main`, {headers: {Accept: 'application/vnd.github.raw+json'}});
   if (!f.ok) return;
   const d = await f.json(); hNote(r, d);
   const raw = async path => { const x = await ghFetch(`/contents/${path}?ref=main`, {headers: {Accept: 'application/vnd.github.raw+json'}}); return x.ok ? x.json() : null; };
@@ -4032,6 +4093,7 @@ async function hWorkflow(r, say, file, inputs, prep){
   else if (r.sec === 'concert'){ CT.data = d; CT.err = ''; }
   else if (r.sec === 'mfds'){ MF = d; mf.err = ''; }
   else if (r.sec === 'steam' || r.sec === 'appstore'){ GM[r.sec] = d; GM.err[r.sec] = ''; }
+  else if (r.sec === 'news'){ NW.data[r.I.id] = d; NW.err[r.I.id] = ''; }
   else if (r.sec === 'music' || r.sec === 'fda'){ EX[r.sec] = d; EX.err[r.sec] = ''; if (r.sec === 'music'){ const t = await raw(EX_FILE.itunes); if (t){ EX.itunes = t; EX.err.itunes = ''; } } }
   else if (r.I === ind && r.sec === 'dart'){ if (r.I.id === 'net') await secAdd(d, raw); DART.data = d; DART.err = ''; FULL.data = null; if (st.isV === 'F') fullLoad(true); }
   else if (r.I === ind){ GT.json = d; GT.err = ''; gtBuild(); }
@@ -4047,6 +4109,7 @@ const H_JOB = {
   appstore: (r, say) => hWorkflow(r, say, 'games.yml', {source: 'appstore'}),
   music: (r, say) => hWorkflow(r, say, 'music.yml'),
   fda: (r, say) => hWorkflow(r, say, 'fda.yml'),
+  news: (r, say) => hWorkflow(r, say, 'news.yml', {industry: r.I.id}, nwPush),
   async krx(r, say){
     const I = r.I, live = () => ind === I, total = I.cos.length + KX_IDX.length;
     while (live() && kx.busy) await sleep(500);
@@ -4121,6 +4184,7 @@ function indEnter(){ // show the industry set by indSet(): remembered state firs
   if (ind.id === 'kgame' && !gameLoaded){ gameLoaded = true; gmLoad(); }
   if (ind.id === 'kpop' && EX.music === null && !EX.on.music){ exLoad('music'); exLoad('itunes'); }
   if (ind.id === 'kmed' && EX.fda === null && !EX.on.fda) exLoad('fda');
+  nwLoad();
 }
 function indGo(id){ // switch industry; false while a download into the current one is still running
   if (id === ind.id) return true;
@@ -4147,7 +4211,7 @@ const navHash = () => { const x = home ? 'home' : ind.hash; if (location.hash !=
 $('inds').onclick = e => { const b = e.target.closest('button'); if (b && navGo(b.dataset.v)) navHash(); };
 window.addEventListener('hashchange', () => { const x = hashInd(); if (!navGo(x ? x.id : 'home')) navHash(); });
 window.addEventListener('beforeunload', e => { if (hRows.some(r => r.kind === 'br' && hBusy(r.key))){ e.preventDefault(); e.returnValue = ''; } });
-keyView(); keyBox(DKEY); keyBox(OKEY); keyBox(PKEY); keyBox(TOK); applyTheme(); kxUp(); indEnter();
+keyView(); keyBox(DKEY); keyBox(OKEY); keyBox(PKEY); keyBox(NID); keyBox(NSEC); keyBox(TOK); applyTheme(); kxUp(); indEnter();
  if (home) homeScan();
 
 

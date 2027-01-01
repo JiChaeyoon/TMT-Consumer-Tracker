@@ -1,0 +1,54 @@
+name: Update news
+run-name: Update news (${{ inputs.industry || 'all' }})
+
+on:
+  # No schedule here: steam-hourly.yml (scripts/start_due.py) starts this every half hour for all divisions.
+  workflow_dispatch:   # also the Update button on a division's News page (that division only), or "Run workflow" on the Actions tab
+    inputs:
+      industry:
+        description: Which division to update
+        type: choice
+        options: [all, kgame, net, kpop, telco, beauty, kmed]
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Take the current lists
+        # the other divisions' files stay as they are when only one division is updated
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin news 2>/dev/null; then git --work-tree=out checkout FETCH_HEAD -- . ; git reset -q; fi
+      - name: Read Naver news search
+        id: read
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          INDUSTRY: ${{ inputs.industry || 'all' }}
+          STRICT: ${{ endsWith(github.triggering_actor, '[bot]') && '0' || '1' }}   # an automatic run never fails (no failure e-mails)
+        run: python scripts/fetch_news.py out
+      - name: Publish as the only commit of the branch "news"
+        # The branch is replaced each time, so it holds the current headlines only: no earlier lists are kept in its history.
+        run: |
+          cd out
+          ls *.json >/dev/null 2>&1 || { echo "Nothing to publish"; exit 0; }
+          rm -rf .git
+          git init -q -b news
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- *.json
+          git commit -q -m "Current news headlines"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" news
