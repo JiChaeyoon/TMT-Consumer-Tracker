@@ -585,7 +585,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
         <div class="bar"><div class="seg" data-s="odC"></div><div class="seg" data-s="odB"></div></div>
         <div class="bar"><div class="seg" data-s="odF"></div><div class="seg" data-s="odP"></div></div>
         <div class="ishead"><h2>Capacity, output and utilisation</h2><span class="sub" id="odD1" style="display:inline;margin:0"></span></div>
-        <div class="bar" style="margin-top:8px"><div class="seg" data-s="odY"></div><div class="seg" data-s="odS"></div></div>
+        <div class="bar" style="margin-top:8px"><div class="seg" data-s="odS"></div></div>
         <div class="legend" id="odL1"></div>
         <div class="fig" id="odFig1"><div class="tip"></div></div>
         <div class="ishead" style="margin-top:26px"><h2 id="odT2"></h2><span class="sub" style="display:inline;margin:0">KRW bn</span></div>
@@ -2413,7 +2413,6 @@ function renderOd(){
   if (!st.odF) st.odF = 'A';
   seg('odC', D.companies.map(c => [c.name, c.name])); seg('odB', [['C', 'Consolidated'], ['S', 'Parent (Korea)']]); seg('odF', [['Q', 'Quarterly'], ['A', 'Annual']]); seg('odP', [['3Y', '3Y'], ['5Y', '5Y'], ['10Y', '10Y'], ['All', 'All']]);
   seg('odK', [['add', 'Capex by asset type'], ['bal', 'PPE by asset type']]);
-  seg('odY', [['q', 'Quarter alone'], ['y', 'Year to date']]); document.querySelector('.seg[data-s="odY"]').hidden = st.odF === 'A';
   const co = D.companies.find(c => c.name === st.odC), B = st.odB, A = st.odF === 'A', P = co.ppe[B];
   const nP = {'3Y': 3, '5Y': 5, '10Y': 10, All: 99}[st.odP] * (A ? 1 : 4);
   const all = [...new Set([...Object.keys(co.cap), ...Object.keys(P)])].filter(p => A ? p.endsWith('FY') : /Q\d$/.test(p)).sort().slice(-nP), labs = all.map(isLab), last = all[all.length - 1];
@@ -2422,7 +2421,7 @@ function renderOd(){
   seg('odS', B === 'C' && sites.length > 1 ? [['tot', 'All sites'], ...sites.map(x => [x[0], x[1]])] : sites.map(x => [x[0], x[1]]));
   const part = p => A || p.endsWith('Q4') || !co.annual_cap[p.slice(0, 4)] ? 1 : +p.slice(5) / 4; // a company that prints the full-year capacity in quarterly reports: the share of the year passed
   // Reports give capacity and output from January to the quarter's end. Quarter alone = that figure minus the one of the quarter before; a company that prints the full-year capacity in every report: a quarter of it.
-  const QA = !A && st.odY !== 'y';
+  const QA = !A;
   const one = (p, e, i) => {
     const d = capAt(p)[e], v = d ? d[i] ?? null : null; if (!QA || v === null) return i === 2 && QA ? null : v;
     if (i === 0 && co.annual_cap[p.slice(0, 4)]) return v / 4;
