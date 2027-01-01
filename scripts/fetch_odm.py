@@ -165,6 +165,7 @@ def rollfwd(g):
         if any(l == '사용권자산' for l in grp): k = 'rou' if cat(labs[-1]) == 'tot' else None   # the parts of the right-of-use assets are not shown one by one
         elif k == 'tot' and '유형자산' in grp: k = 'sub'
         if not k or k == 'sub' or (k in seen and k in ('tot', 'rou', 'cip', 'land')): continue
+        if not any(val(r[i]) is not None for i in ms if i < len(r)): continue   # a heading line without figures
         seen.add(k)
         for i, m in ms.items():
             if i < len(r):
@@ -189,7 +190,13 @@ def ppe_note(ts, basis, bs):
         rf = rollfwd(t['g'])
         if not rf: continue
         good = [k for k, d in rf.items() if adds_up(d)]
-        if 'tot' in good and len(rf) >= 4: pass   # the table's own total adds up: every line is kept as filed, also one with a misprint
+        if 'tot' in good and len(rf) >= 4:   # the table's own total adds up: every line is kept as filed
+            bad = [k for k in rf if k not in good and k != 'rou']
+            if len(bad) == 1 and 'rou' not in rf:   # one line with a misprinted figure (a digit lost): the figure that makes both the line and the column add up to the total
+                for m in rf['tot']:
+                    if m in ('open', 'close'): continue
+                    fix = rf['tot'][m] - sum(d.get(m, 0) for k, d in rf.items() if k not in ('tot', bad[0]))
+                    if adds_up({**rf[bad[0]], m: fix}): rf[bad[0]][m] = fix; break
         elif len(good) < max(1, len(rf) - 1): continue  # otherwise at most one line may fail (it is then left out)
         else: rf = {k: rf[k] for k in good}
         tot = rf['tot']['close'] if 'tot' in rf else sum(d['close'] for k, d in rf.items())
