@@ -183,6 +183,7 @@ tbody tr:hover td{background:var(--hl)}
 .kchips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);color:var(--mute);font:inherit;font-size:13px;padding:5px 10px;border-radius:4px;cursor:pointer}
 .kchips button i{width:10px;height:10px;border-radius:2px;background:var(--c);opacity:.35}
 .kchips button.on{color:var(--ink);border-color:var(--c)}
+#odTable td:first-child,#odTable th:first-child{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;white-space:nowrap}#odTable th:first-child{background:var(--card2)}#odTable tr.g td{color:var(--mute);font-size:12px;padding-top:12px;border-bottom:0}#odTable tr.b td{font-weight:700}
 #raTable td:first-child,#raTable th:first-child{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;white-space:nowrap}#raTable tr.it{cursor:pointer}#raTable tr.it:hover td,#raTable tr.on td{background:linear-gradient(var(--hl),var(--hl)),var(--card)}#raTable tr.on td:first-child{box-shadow:inset 3px 0 0 var(--acc)}#raTable tr.g td{color:var(--mute);font-size:12px;padding-top:12px;border-bottom:0}#raFig{height:400px}.kchips button.on i{opacity:1}.kchips button:disabled{cursor:default}
 .tip .kt{width:auto;font-size:12px;color:#fff}.tip .kt td{padding:0 0 0 12px;border:0;text-align:right;background:none!important}.tip .kt td:first-child{padding:0;text-align:left;color:#aab}
 #mfCoTable tr.it{cursor:pointer}#mfCoTable tr.it:hover td,#mfCoTable tr.on td{background:linear-gradient(var(--hl),var(--hl)),var(--card)}#mfCoTable tr.on td:first-child{box-shadow:inset 3px 0 0 var(--acc)}#mfCoTable th{position:sticky;top:0;background:var(--card);z-index:1}#mfCoTable tr.g td{color:var(--mute);font-size:12px;padding-top:12px;text-align:left}
@@ -348,7 +349,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
     <button data-tab="data" data-sec="trade" type="button">Table</button>
     <button data-tab="gt" data-sec="search" type="button">Search interest</button>
     <button data-tab="sx" data-sec="search" type="button">Search vs exports</button>
-    <button data-tab="is" data-sec="dart" type="button">Income statement</button><button data-tab="bs" data-sec="dart" type="button">Balance sheet</button><button data-tab="cf" data-sec="dart" type="button">Cash flow</button><button data-tab="ra" data-sec="dart" type="button">Ratios</button>
+    <button data-tab="is" data-sec="dart" type="button">Income statement</button><button data-tab="bs" data-sec="dart" type="button">Balance sheet</button><button data-tab="cf" data-sec="dart" type="button">Cash flow</button><button data-tab="ra" data-sec="dart" type="button">Ratios</button><button data-tab="od" data-sec="dart" type="button">ODM capacity &amp; capex</button>
     <button data-tab="mn" data-sec="mfds" type="button">New registrations</button><button data-tab="ml" data-sec="mfds" type="button">Functional launches</button><button data-tab="mc" data-sec="mfds" type="button">By company</button>
     <button data-tab="ts" data-sec="kosis" type="button">Subscribers</button><button data-tab="tt" data-sec="kosis" type="button">Data traffic</button><button data-tab="tf" data-sec="kosis" type="button">Fixed line</button><button data-tab="ti" data-sec="kosis" type="button">Server imports</button>
     <button data-tab="no" data-sec="kosis" type="button">Online shopping</button><button data-tab="nr" data-sec="kosis" type="button">Retail sales</button><button data-tab="nx" data-sec="kosis" type="button">Purchases from abroad</button><button data-tab="np" data-sec="kosis" type="button">Portal &amp; hosting index</button><button data-tab="na" data-sec="kosis" type="button">Ad spend</button>
@@ -580,6 +581,28 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
           <span class="src">Source: DART (FSS)</span>
         </div>
       </div>
+      <div id="odW" hidden>
+        <div class="bar"><div class="seg" data-s="odC"></div><div class="seg" data-s="odB"></div></div>
+        <div class="bar"><div class="seg" data-s="odF"></div><div class="seg" data-s="odP"></div></div>
+        <div class="ishead"><h2>Capacity, output and utilisation</h2><span class="sub" id="odD1" style="display:inline;margin:0"></span></div>
+        <div class="bar" style="margin-top:8px"><div class="seg" data-s="odS"></div></div>
+        <div class="legend" id="odL1"></div>
+        <div class="fig" id="odFig1"><div class="tip"></div></div>
+        <div class="ishead" style="margin-top:26px"><h2 id="odT2"></h2><span class="sub" style="display:inline;margin:0">KRW bn</span></div>
+        <div class="bar" style="margin-top:8px"><div class="seg" data-s="odK"></div></div>
+        <div class="legend" id="odL2"></div>
+        <div class="fig" id="odFig2"><div class="tip"></div></div>
+      </div>
+    </div>
+    <div class="card" id="odCard" hidden>
+      <div class="sub" id="odSub"></div>
+      <div class="scroll"><table id="odTable"></table></div>
+      <div class="note" id="odNote"></div>
+      <div class="tools">
+        <button class="btn sm" data-copy="od" type="button">Copy table</button>
+        <button class="btn sm" data-xlsx="od" type="button">Download Excel</button>
+        <span class="src">Source: DART (FSS)</span>
+      </div>
     </div>
     <div class="card" id="raCard" hidden>
       <div class="sub" id="raSub"></div>
@@ -807,7 +830,7 @@ const IND = [
     cos: [{k: 'SKT', code: '017670', mkt: 'KOSPI'}, {k: 'KT', code: '030200', mkt: 'KOSPI'}, {k: 'LG U+', code: '032640', mkt: 'KOSPI'}],
     gt: [['Carriers','sk telecom']], mom: ['Carriers'], momName: 'carrier',
     sx: [], sxPanel: '', sxHint: ''},
-  {id: 'beauty', hash: 'kbeauty', name: 'K-Beauty', file: 'KBeauty_', dir: 'data/', secs: ['trade','search','dart','krx','mfds','kosis'], ko: ['oo','ox','or','oa'],
+  {id: 'beauty', hash: 'kbeauty', name: 'K-Beauty', file: 'KBeauty_', dir: 'data/', odm: true, secs: ['trade','search','dart','krx','mfds','kosis'], ko: ['oo','ox','or','oa'],
     ox: {name: 'cosmetics', kr: '화장품', share: 'Cosmetics share', file: 'cosmetics', df: true},
     hs: [
   {g:'Cosmetics & perfume (3303–3304)', items:[
@@ -1101,7 +1124,7 @@ function drawChart(id){
   hit.onmouseleave = () => { tip.style.display = 'none'; cross.setAttribute('opacity', 0); };
 }
 const ro = new ResizeObserver(() => Object.keys(charts).forEach(drawChart));
-['dcFig','dvFig','tFig','cFig','gtFig','sxFig','isFig','raFig','kBFig','mfFig','koFig','ctFig','gmFig'].forEach(id => ro.observe($(id)));
+['dcFig','dvFig','tFig','cFig','gtFig','sxFig','isFig','raFig','odFig1','odFig2','kBFig','mfFig','koFig','ctFig','gmFig'].forEach(id => ro.observe($(id)));
 const yFmt = t => { const x = t / div(); return x.toLocaleString('en-US', {maximumFractionDigits: Math.abs(x) < 100 ? 1 : 0}); };
 const nod = () => M.length ? 'No data for this selection yet — press “Edit products, countries, period” above, then Update.' : 'Press “Edit products, countries, period” above, pick products and countries, then press Update.';
 
@@ -2050,7 +2073,7 @@ const BS_ROWS = [['b_assets','Total assets','b'],['b_ca','Current assets'],['b_c
 const CF_ROWS = [['c_cfo','Operating cash flow','b'],['c_da','Depreciation & amortisation','s'],['c_cfi','Investing cash flow','b'],['c_capex','Capex: property, plant & equipment','s'],['c_intang','Capex: intangible assets','s'],
   ['c_cff','Financing cash flow','b'],['c_div','Dividends paid','s'],['c_fx','FX effect on cash'],['c_net','Net change in cash','b'],['c_cash','Cash at period end'],
   ['c_fcf','Free cash flow (operating − capex)','b'],['c_fcfm','FCF % of revenue','s','%']];
-const DTABS = ['is','bs','cf','ra'];
+const DTABS = ['is','bs','cf','ra','od'];
 const STMT = {is: {rows: IS_ROWS, def: 'rev', file: 'income_statement', sk: 'isK'}, bs: {rows: BS_ROWS, def: 'b_assets', file: 'balance_sheet', sk: 'bsK'}, cf: {rows: CF_ROWS, def: 'c_cfo', file: 'cash_flow', sk: 'cfK'}};
 const stmt = () => STMT[st.tab] || STMT.is;
 // "As reported": every line of each statement as the company filed it (data/dart_full.json, loaded when first needed)
@@ -2151,6 +2174,8 @@ const isFirst = (co, p, q, k) => co.first && co.first[p] && p >= co.newbasis[0] 
 function isYoy(co, p, k){ const f = isFirst(co, p, isPrev(p), k); if (!f && isCut(co, p, isPrev(p), k)) return null; const a = isVal(f || co, p, k), b = isVal(co, isPrev(p), k); if (a === null || b === null) return null; return isPct(k) ? a - b : b > 0 ? (a / b - 1) * 100 : null; }
 const isNum = v => v === null || !isFinite(v) ? '' : (Math.abs(v) < 0.05 ? 0 : v).toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 function renderIs(){
+  const od = st.tab === 'od'; $('odW').hidden = $('odCard').hidden = !od;
+  if (od){ $('isW').hidden = $('isCard2').hidden = $('raW').hidden = $('raCard').hidden = true; return renderOd(); }
   const ra = st.tab === 'ra'; $('isW').hidden = $('isCard2').hidden = ra; $('raW').hidden = $('raCard').hidden = !ra;
   if (ra) return renderRa();
   const D = dartShown(), seg = (key, opts) => { const el = document.querySelector(`.seg[data-s="${key}"]`); fix(key, opts.map(o => o[0])); el.innerHTML = segHtml(opts, st[key]); };
@@ -2228,7 +2253,7 @@ function stickyFit(tb, toEnd){
   });
 }
 const stickyRo = new ResizeObserver(es => es.forEach(e => { const tb = e.target.querySelector('table'); if (tb && tb.offsetParent) stickyFit(tb, e.target.scrollLeft > 0 || tb.id === 'isTable'); }));
-['isTable','raTable'].forEach(id => stickyRo.observe($(id).parentElement));
+['isTable','raTable','odTable'].forEach(id => stickyRo.observe($(id).parentElement));
 // Every table: its number columns (right-aligned, not the first) get one width, so companies and periods are evenly spaced.
 // A table wider than the card scrolls: its columns take the widest one's width when they are alike (periods), and the
 // usual (median) width when a few are much wider, which then keep their own. Where one shared width would make a table
@@ -2371,6 +2396,78 @@ const raFmt = (v, u, dp = 1) => v === null || !isFinite(v) ? '' : u === 'days' ?
 const dartName = I => I.id === 'net' ? 'DART/SEC' : 'DART'; // Coupang files with the SEC
 const isSrcs = t => document.querySelectorAll('#v-is .src').forEach(e => e.textContent = 'Source: ' + t);
 const raSrc = () => ind.id === 'net' ? 'DART (FSS), SEC (EDGAR)' : 'DART (FSS)';
+/* ---------- DART > ODM capacity & capex (Cosmax, Kolmar Korea, Cosmecca Korea): data/odm.json, built by scripts/fetch_odm.py ---------- */
+const ODM = {data: null, err: '', busy: false};
+async function odmLoad(){
+  if (ODM.busy) return; ODM.busy = true; ODM.err = '';
+  try { const r = await fetch('data/odm.json', {cache: 'no-cache'}); if (!r.ok) throw new Error('HTTP ' + r.status); ODM.data = await r.json(); }
+  catch(e){ ODM.err = 'Could not load data/odm.json (' + e.message + ').'; }
+  ODM.busy = false; if (st.tab === 'od') render();
+}
+// chart groups of the asset lines (the table shows every line as filed)
+const OD_GRP = [['Land', ['land']], ['Buildings & structures', ['bld', 'str']], ['Machinery & facilities', ['mach', 'fac']], ['Other', ['tool', 'veh', 'mold', 'oth']], ['Construction in progress', ['cip']], ['Not split in the report', ['tot']]];
+const OD_CLR = ['var(--c4)', 'var(--c1)', 'var(--c2)', 'var(--c5)', 'var(--c3)', 'var(--mute)'];
+function renderOd(){
+  const D = ODM.data, seg = (key, opts) => { const el = document.querySelector(`.seg[data-s="${key}"]`); fix(key, opts.map(o => o[0])); el.innerHTML = segHtml(opts, st[key]); el.hidden = opts.length < 2; };
+  if (!D){ if (!ODM.err) odmLoad(); $('isStat').textContent = ODM.err || 'Loading DART data…'; noData('odFig1', ODM.err || 'Loading…'); noData('odFig2', ODM.err || 'Loading…'); $('odTable').innerHTML = ''; grids.od = null; return; }
+  if (!st.odF) st.odF = 'A';
+  seg('odC', D.companies.map(c => [c.name, c.name])); seg('odB', [['C', 'Consolidated'], ['S', 'Parent (Korea)']]); seg('odF', [['Q', 'Quarterly'], ['A', 'Annual']]); seg('odP', [['3Y', '3Y'], ['5Y', '5Y'], ['10Y', '10Y'], ['All', 'All']]);
+  seg('odK', [['add', 'Capex by asset type'], ['bal', 'PPE by asset type']]);
+  const co = D.companies.find(c => c.name === st.odC), B = st.odB, A = st.odF === 'A', P = co.ppe[B];
+  const nP = {'3Y': 3, '5Y': 5, '10Y': 10, All: 99}[st.odP] * (A ? 1 : 4);
+  const all = [...new Set([...Object.keys(co.cap), ...Object.keys(P)])].filter(p => A ? p.endsWith('FY') : /Q\d$/.test(p)).sort().slice(-nP), labs = all.map(isLab), last = all[all.length - 1];
+  const capAt = p => co.cap[A || !p.endsWith('Q4') ? p : p.slice(0, 4) + 'FY'] || {}; // capacity and output: cumulative from January in each report; the fourth quarter column is the full year
+  const sites = co.sites.filter(x => (B === 'C' || x[2]) && all.some(p => capAt(p)[x[0]]));
+  seg('odS', B === 'C' && sites.length > 1 ? [['tot', 'All sites'], ...sites.map(x => [x[0], x[1]])] : sites.map(x => [x[0], x[1]]));
+  const part = p => A || p.endsWith('Q4') || !co.annual_cap[p.slice(0, 4)] ? 1 : +p.slice(5) / 4; // a company that prints the full-year capacity in quarterly reports: the share of the year passed
+  const cv = (p, k, i) => { const d = capAt(p); if (k !== 'tot') return d[k] ? d[k][i] ?? null : null; const v = sites.map(x => d[x[0]] ? d[x[0]][i] : null).filter(x => x !== null && x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+  const util = (p, k) => { const c = cv(p, k, 0), o = cv(p, k, 1); return c && o !== null ? o / (c * part(p)) * 100 : null; };
+  const f0 = v => v === null || v === undefined || !isFinite(v) ? '' : Math.round(v).toLocaleString('en-US'), f1 = v => v === null || v === undefined || !isFinite(v) ? '' : isNum(v);
+  $('isStat').innerHTML = `<span>Last updated ${kstUtc(new Date(D.updated))}</span><span>Data to <b>${esc(isLab(Object.keys(P).filter(p => /Q\d$/.test(p)).sort().pop() || last || ''))}</b></span><span>${B === 'C' ? 'Consolidated' : 'Parent (separate statements)'}</span>`;
+  // chart 1: capacity and output side by side, utilisation as a line
+  const S = st.odS, sName = S === 'tot' ? 'All sites' : (sites.find(x => x[0] === S) || [0, ''])[1], cum = A ? '' : ', January to quarter end';
+  const c1 = all.map(p => { const c = cv(p, S, 0); return c === null ? null : c * part(p) / 1000; }), o1 = all.map(p => { const o = cv(p, S, 1); return o === null ? null : o / 1000; }), u1 = all.map(p => util(p, S));
+  $('odD1').textContent = `${sName}, mn pieces${cum}`;
+  $('odL1').innerHTML = `<span><i style="background:var(--c2)"></i>Capacity</span><span><i style="background:var(--c1)"></i>Output</span><span><i class="ln" style="background:var(--yoy)"></i>Implied utilisation (output ÷ capacity)</span>`;
+  if (!all.length || c1.every(v => v === null)) noData('odFig1', 'No capacity figures for this choice.');
+  else chart('odFig1', {labels: labs, group: true, stacks: [{color: 'var(--c2)', v: c1}, {color: 'var(--c1)', v: o1}], line: {color: 'var(--yoy)', v: u1, unit: 'Utilisation', fmt: t => `${t}%`}, yUnit: 'mn pcs', yFmt: t => t.toLocaleString('en-US'),
+    tipRows: i => [`Capacity ${c1[i] === null ? '–' : f1(c1[i])} mn`, `Output ${o1[i] === null ? '–' : f1(o1[i])} mn`, `Utilisation ${u1[i] === null ? '–' : f1(u1[i]) + '%'}`]});
+  // chart 2: additions or balances by asset type
+  const K = st.odK, fld = K === 'add' ? 'add' : 'bal';
+  const gv = OD_GRP.map(([, ks]) => all.map(p => { const d = (P[p] || {})[fld]; if (!d) return null; const v = ks.filter(k => k in d).map(k => d[k]); return v.length ? v.reduce((a, b) => a + b, 0) : null; }));
+  const onG = OD_GRP.map((g, j) => j).filter(j => gv[j].some(v => v)), cx = all.map(p => (P[p] || {}).capex ?? null);
+  $('odT2').textContent = K === 'add' ? 'Capex by asset type' : 'Property, plant and equipment by asset type';
+  $('odL2').innerHTML = onG.map(j => `<span><i style="background:${OD_CLR[j]}"></i>${esc(OD_GRP[j][0])}</span>`).join('') + (K === 'add' ? '<span><i class="ln" style="background:var(--yoy)"></i>Capex paid (cash flow statement)</span>' : '');
+  if (!onG.length && cx.every(v => v === null)) noData('odFig2', 'No figures for this choice.');
+  else chart('odFig2', {labels: labs, stacks: onG.map(j => ({color: OD_CLR[j], v: gv[j].map(v => v || 0)})), lines: K === 'add' ? [{color: 'var(--yoy)', v: cx, w: 2}] : [], yUnit: 'KRW bn', yFmt: t => t.toLocaleString('en-US'),
+    tipRows: i => [...onG.map(j => `${OD_GRP[j][0]} ${gv[j][i] === null ? '–' : f1(gv[j][i])}`).reverse(), ...(K === 'add' ? [`Capex paid ${cx[i] === null ? '–' : f1(cx[i])}`] : [])]});
+  // table: every line as filed
+  const cats = D.cats.filter(c => c[0] !== 'tot' && c[0] !== 'rou' && all.some(p => ['add', 'bal'].some(f => (P[p] || {})[f] && c[0] in P[p][f])));
+  const fl = (f, k) => p => { const d = (P[p] || {})[f]; return d && k in d ? d[k] : null; };
+  const capRows = (i, fmt) => [...sites.map(x => ({l: x[1], v: p => cv(p, x[0], i), d: fmt})), ...(sites.length > 1 && i < 2 ? [{l: 'Total', v: p => cv(p, 'tot', i), d: fmt, b: 1}] : [])];
+  const ytd = A ? '' : ', January to quarter end';
+  const rows = [
+    {g: `Capacity, thousand pieces${ytd}`}, ...capRows(0, 0),
+    {g: `Output, thousand pieces${ytd}`}, ...capRows(1, 0),
+    {g: 'Implied utilisation, % (output ÷ capacity)'}, ...sites.map(x => ({l: x[1], v: p => util(p, x[0]), d: 1})), ...(sites.length > 1 ? [{l: 'Total', v: p => util(p, 'tot'), d: 1, b: 1}] : []),
+    ...(all.some(p => sites.some(x => cv(p, x[0], 2) !== null)) ? [{g: 'Utilisation as filed, %'}, ...sites.map(x => ({l: x[1], v: p => cv(p, x[0], 2), d: 1}))] : []),
+    {g: 'Capex, KRW bn'}, {l: 'Capex paid (cash flow statement)', v: p => (P[p] || {}).capex ?? null, d: 1, b: 1}, {l: 'Intangible assets bought (cash flow statement)', v: p => (P[p] || {}).intang ?? null, d: 1},
+    {l: 'Additions to PPE (notes)', v: p => (P[p] || {}).addt ?? null, d: 1}, {l: 'Depreciation of PPE (notes)', v: p => (P[p] || {}).dept ?? null, d: 1},
+    {g: 'Additions to PPE by asset type, KRW bn'}, ...cats.map(c => ({l: c[1], v: fl('add', c[0]), d: 1})),
+    {g: 'PPE at period end by asset type, KRW bn'}, ...cats.map(c => ({l: c[1], v: fl('bal', c[0]), d: 1, b: c[0] === 'cip'})), {l: 'Total (without right-of-use assets)', v: p => (P[p] || {}).balt ?? null, d: 1, b: 1},
+    {l: 'Construction finished and moved to other asset types', v: p => (P[p] || {}).cipout ?? null, d: 1},
+    {l: 'Right-of-use assets', v: p => (P[p] || {}).rou ? P[p].rou[1] : null, d: 1}];
+  const keep = rows.filter(r => r.g || all.some(p => r.v(p) !== null && r.v(p) !== undefined));
+  $('odTable').innerHTML = `<thead><tr><th>${esc(co.name)}</th>${labs.map(l => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>` + keep.map(r => r.g ? `<tr class="g"><td>${esc(r.g)}</td>${all.map(() => '<td></td>').join('')}</tr>`
+    : `<tr class="${r.b ? 'b' : ''}"><td>${esc(r.l)}</td>${all.map(p => `<td>${r.d ? f1(r.v(p)) : f0(r.v(p))}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('odSub').textContent = `${co.name}, ${B === 'C' ? 'consolidated' : 'parent (separate statements, Korean plants)'}, oldest to newest.`;
+  stickyFit($('odTable'), true);
+  grids.od = {src: 'DART (FSS)', file: `DART_ODM_${co.name}_${B === 'C' ? 'consolidated' : 'parent'}_${A ? 'annual' : 'quarterly'}${span(labs)}`, head: [co.name, ...labs],
+    rows: keep.map(r => r.g ? [r.g] : [r.l, ...all.map(p => { const x = r.v(p); return x === null || x === undefined || !isFinite(x) ? null : {v: x, d: r.d}; })])};
+  $('odNote').textContent = 'Cosmetics plants only. Implied utilisation = output ÷ capacity of the same period. '
+    + (co.name === 'Cosmax' ? 'Cosmax prints its full-year capacity in every report, so a quarter sets output against the part of the year that has passed. ' : '')
+    + 'Capex and additions in a quarter = the cumulative figure minus the one before. Additions and PPE by asset type come from the PPE note of each report.';
+}
 function renderRa(){
   // one company: every ratio (rows) by period; Compare: every ratio (rows) by company, latest period. Click a row to chart it for all six.
   isSrcs(raSrc()); const D = dartShown(), segS = (key, opts) => { const el = document.querySelector(`.seg[data-s="${key}"]`); fix(key, opts.map(o => o[0])); el.innerHTML = segHtml(opts, st[key]); };
@@ -3754,7 +3851,7 @@ $('qEdit').onclick = () => qOpen(!$('qCard').classList.contains('open'));
 function applyTheme(){ $('themeBtn').textContent = document.documentElement.dataset.theme === 'light' ? 'Dark' : 'Light'; }
 $('themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; store.set('ch_theme', r.dataset.theme); applyTheme(); Object.keys(charts).forEach(drawChart); if (!home && KX_TABS.includes(st.tab)) renderKx(); };
 const secOf = t => ['gt','sx'].includes(t) ? 'search' : DTABS.includes(t) ? 'dart' : KX_TABS.includes(t) ? 'krx' : MF_TABS.includes(t) ? 'mfds' : KO_TABS.includes(t) ? 'kosis' : CT_TABS.includes(t) ? 'concert' : GM_TABS.includes(t) ? (t === 'ga' ? 'appstore' : 'steam') : t === 'am' || t === 'it' ? 'music' : t === 'fd' ? 'fda' : 'trade';
-const tabOk = t => ind.secs.includes(secOf(t)) && (secOf(t) !== 'kosis' || ind.ko.includes(t)) && (t !== 'sx' || ind.sx.length > 0) && (t !== 'dc' || !!ind.dist); // does this industry have the tab?
+const tabOk = t => ind.secs.includes(secOf(t)) && (secOf(t) !== 'kosis' || ind.ko.includes(t)) && (t !== 'sx' || ind.sx.length > 0) && (t !== 'dc' || !!ind.dist) && (t !== 'od' || !!ind.odm); // does this industry have the tab?
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.tab; st['last_' + secOf(st.tab)] = st.tab; saveView(); render(); };
 const secTab = sec => st['last_' + sec] && tabOk(st['last_' + sec]) && st['last_' + sec] || (sec === 'search' ? 'gt' : sec === 'dart' ? 'is' : sec === 'krx' ? 'kp' : sec === 'mfds' ? 'mn' : sec === 'kosis' ? ind.ko[0] : sec === 'concert' ? 'ct' : sec === 'steam' ? 'gs' : sec === 'appstore' ? 'ga' : sec === 'music' ? 'am' : sec === 'fda' ? 'fd' : ind.dist ? 'dc' : 'trend');
 $('secs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const sec = b.dataset.sec; if (secOf(st.tab) === sec) return;

@@ -29,20 +29,19 @@ def get_json(ep, **p):
     raise RuntimeError(f'{ep} failed: {err}')
 
 def filed(code):
-    """{'year-report': [receipt number, filing date]} of the newest version of every periodic report."""
+    """{'year-report': [[receipt number, filing date], ...]} of every version of every periodic report, newest first."""
     out, n, pages = {}, 1, 1
     while n <= pages:
-        d = get_json('list.json', corp_code=code, bgn_de=f'{FIRST_YEAR}0101', end_de=datetime.now().strftime('%Y%m%d'), pblntf_ty='A', last_reprt_at='Y', page_count=100, page_no=n)
+        d = get_json('list.json', corp_code=code, bgn_de=f'{FIRST_YEAR}0101', end_de=datetime.now().strftime('%Y%m%d'), pblntf_ty='A', last_reprt_at='N', page_count=100, page_no=n)
         if d.get('status') != '000': break
         for x in d['list']:
             m = re.search(r'(사업|반기|분기)보고서\s*\((\d{4})\.(\d{2})\)', x['report_nm'])
             k = m and ('A' if m[1] == '사업' else '2' if m[1] == '반기' else {'03': '1', '09': '3'}.get(m[3]))
             if not k: continue
             att = '[첨부' in x['report_nm']  # a version that corrects only an attachment has no document of its own: the version before it is read
-            old = out.get(f'{m[2]}-{k}')
-            if not old or (not att, x['rcept_no']) > (not old[2], old[0]): out[f'{m[2]}-{k}'] = [x['rcept_no'], x['rcept_dt'], att]
+            out.setdefault(f'{m[2]}-{k}', []).append((not att, x['rcept_no'], x['rcept_dt']))
         pages = int(d.get('total_page') or 1); n += 1
-    return {k: v[:2] for k, v in out.items()}
+    return {k: [[r, d] for _, r, d in sorted(v, reverse=True)] for k, v in out.items()}   # every version, the one to read first
 
 W_BIZ = re.compile(r'생산|가동|설비|투자|CAPA|capa')
 W_PPE = re.compile(r'건설중인자산|유형자산|건설중인 자산')
@@ -79,14 +78,22 @@ def collect():
         try: have = filed(code)
         except Exception as e: print(name, 'report list failed', e, flush=True); continue
         if len(have) < 4: continue
-        cache['list'][code] = have
-        todo = [v[0] for v in have.values() if v[0] not in cache['docs']]
         def one(r):
             x = docs.download(r, API, KEY)
             return r, (pick(tables(x)) if x is not None else None)
-        with ThreadPoolExecutor(3) as ex:
-            for r, t in ex.map(one, todo):
-                if t is not None: cache['docs'][r] = t
+        n = 0
+        for turn in range(3):   # a version without a document (DART keeps none for some corrections): the version before it is read
+            todo = [v[0][0] for v in have.values() if v and v[0][0] not in cache['docs']]
+            n += len(todo)
+            with ThreadPoolExecutor(3) as ex:
+                for r, t in ex.map(one, todo):
+                    if t is not None: cache['docs'][r] = t
+            empty = [k for k, v in have.items() if len(v) > 1 and cache['docs'].get(v[0][0]) == []]
+            if not empty: break
+            for k in empty: have[k] = have[k][1:]
+        have = {k: v[0] for k, v in have.items() if v}
+        todo = [0] * n
+        cache['list'][code] = have
         recent = sorted(have, key=lambda j: (j[:4], '123A'.index(j[5])))[-4:]
         def ofs(j):
             k = f'{code}|{j}'
@@ -366,6 +373,8 @@ def build(name, code, cache, cfs_rows):
                 d['add'] = {k: rf[k].get('add', 0) for k in parts}; d['bal'] = {k: rf[k]['close'] for k in parts}
                 d['dep'] = {k: abs(rf[k].get('dep', 0)) for k in parts}; d['bc'] = {k: rf[k].get('bc', 0) for k in parts}
                 if not parts: d['add'], d['bal'], d['dep'], d['bc'], d['only_total'] = {'tot': rf['tot'].get('add', 0)}, {'tot': rf['tot']['close']}, {'tot': abs(rf['tot'].get('dep', 0))}, {'tot': rf['tot'].get('bc', 0)}, 1
+                for f in ('add', 'dep', 'bal'): d[f + 't'] = sum(d[f].values())
+                if 'cip' in rf: d['cipout'] = -rf['cip'].get('trans', 0)   # finished and moved to buildings, machinery and so on
                 if 'rou' in rf: d['rou'] = [rf['rou'].get('add', 0), rf['rou']['close']]
                 d['how'] = how
             ytd[j] = d
@@ -376,10 +385,14 @@ def build(name, code, cache, cfs_rows):
                 if d.get(f) is None or prev is None or (prev and prev.get(f) is None): return None
                 if isinstance(d[f], dict):
                     if prev and ('tot' in d[f]) != ('tot' in prev[f]): return None   # one report gives the lines, the other only the total
-                    return {c: bn(d[f].get(c, 0) - (prev.get(f) or {}).get(c, 0)) for c in {**(prev.get(f) or {}), **d[f]}}
+                    a, b = dict(d[f]), dict(prev.get(f) or {})
+                    if prev and set(a) != set(b):   # a line named differently in the two reports (e.g. tools shown under "other" in the annual report): those lines go to "other" on both sides
+                        for x in (a, b):
+                            for c in [c for c in x if c not in a or c not in b]: x['oth'] = x.get('oth', 0) + x.pop(c)
+                    return {c: bn(a.get(c, 0) - b.get(c, 0)) for c in {**b, **a}}
                 return bn(d[f] - (prev.get(f) or 0))
             def pack(fl):
-                o = {'capex': fl('capex'), 'intang': fl('intang'), 'sale': fl('sale'), 'add': fl('add'), 'dep': fl('dep'), 'bc': fl('bc'),
+                o = {'capex': fl('capex'), 'intang': fl('intang'), 'sale': fl('sale'), 'add': fl('add'), 'dep': fl('dep'), 'bc': fl('bc'), 'cipout': fl('cipout'), 'addt': fl('addt'), 'dept': fl('dept'), 'balt': bn(d.get('balt')),
                      'bal': {c: bn(v) for c, v in d['bal'].items()} if d.get('bal') else None, 'bs': bn(d.get('bs'))}
                 if d.get('rou'): o['rou'] = [None, bn(d['rou'][1])]
                 return {a: b for a, b in o.items() if b is not None}
