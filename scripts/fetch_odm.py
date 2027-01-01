@@ -40,7 +40,7 @@ def filed(code):
             if not k: continue
             att = '[첨부' in x['report_nm']  # a version that corrects only an attachment has no document of its own: the version before it is read
             old = out.get(f'{m[2]}-{k}')
-            if not old or (old[2], x['rcept_no']) > (att, old[0]) if att == old[2] else old[2]: out[f'{m[2]}-{k}'] = [x['rcept_no'], x['rcept_dt'], att]
+            if not old or (not att, x['rcept_no']) > (not old[2], old[0]): out[f'{m[2]}-{k}'] = [x['rcept_no'], x['rcept_dt'], att]
         pages = int(d.get('total_page') or 1); n += 1
     return {k: v[:2] for k, v in out.items()}
 
