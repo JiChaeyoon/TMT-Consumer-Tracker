@@ -34,11 +34,6 @@ jobs:
           INDUSTRY: ${{ inputs.industry }}
         if: inputs.industry != 'odm'
         run: python scripts/fetch_dart.py
-      - name: Probe
-        if: inputs.industry == 'odm'
-        env:
-          DART_API_KEY: ${{ secrets.DART_API_KEY }}
-        run: python scripts/probe_odm.py || true
       - name: ODM capacity and capex (with K-Beauty, or on its own as "odm")
         if: inputs.industry == 'beauty' || inputs.industry == 'odm' || inputs.industry == ''
         env:
