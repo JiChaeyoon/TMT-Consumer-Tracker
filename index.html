@@ -2461,7 +2461,7 @@ function renderOd(){
     {g: 'Implied utilisation, % (output ÷ capacity)'}, ...sites.map(x => ({l: x[1], v: p => util(p, x[0]), d: 1})), ...(sites.length > 1 ? [{l: 'Total', v: p => util(p, 'tot'), d: 1, b: 1}] : []),
     ...(all.some(p => sites.some(x => cv(p, x[0], 2) !== null)) ? [{g: 'Utilisation as filed, %'}, ...sites.map(x => ({l: x[1], v: p => cv(p, x[0], 2), d: 1}))] : []),
     {g: 'Capex, KRW bn'}, {l: 'Capex paid (cash flow statement)', v: p => (P[p] || {}).capex ?? null, d: 1, b: 1}, {l: 'Intangible assets bought (cash flow statement)', v: p => (P[p] || {}).intang ?? null, d: 1},
-    {l: 'Additions to PPE (notes)', v: p => (P[p] || {}).addt ?? null, d: 1}, {l: 'Depreciation of PPE (notes)', v: p => (P[p] || {}).dept ?? null, d: 1},
+    {l: 'Additions to PPE (notes)', v: p => (P[p] || {}).addt ?? null, d: 1}, {l: 'Bought but not yet paid, change (cash flow note)', v: p => (P[p] || {}).unpaid ?? null, d: 1}, {l: 'Depreciation of PPE (notes)', v: p => (P[p] || {}).dept ?? null, d: 1},
     {g: 'Additions to PPE by asset type, KRW bn'}, ...cats.map(c => ({l: c[1], v: fl('add', c[0]), d: 1})),
     {g: 'PPE at period end by asset type, KRW bn'}, ...cats.map(c => ({l: c[1], v: fl('bal', c[0]), d: 1, b: c[0] === 'cip'})), {l: 'Total (without right-of-use assets)', v: p => (P[p] || {}).balt ?? null, d: 1, b: 1},
     {l: 'Construction finished and moved to other asset types', v: p => (P[p] || {}).cipout ?? null, d: 1},

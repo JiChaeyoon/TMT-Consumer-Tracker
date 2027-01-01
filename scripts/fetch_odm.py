@@ -182,6 +182,7 @@ def adds_up(d, tol=1e-4):
     lim = max(3, abs(d['close']) * tol)
     return abs(a - d['close']) <= lim or abs(b - d['close']) <= lim
 
+SCALE = None   # the unit of the last PPE note read (1 = won, 1000 = thousand won)
 def ppe_note(ts, basis, bs):
     """The period's movement table of one report: ({category: {movement: KRW}}, how it was checked). bs = property, plant and equipment on the balance sheet (won), or None."""
     cand = []
@@ -201,11 +202,14 @@ def ppe_note(ts, basis, bs):
         else: rf = {k: rf[k] for k in good}
         tot = rf['tot']['close'] if 'tot' in rf else sum(d['close'] for k, d in rf.items())
         cand.append((rf, tot))
+    global SCALE
+    SCALE = None
     if not cand: return None, 'none'
     for rf, tot in cand:
         for sc in (1, 1e3, 1e6):
             for adj in (0, -rf.get('rou', {}).get('close', 0)):
-                if bs and abs((tot + adj) * sc - bs) <= max(2e6, abs(bs) * 2e-4): return {k: {m: v * sc for m, v in d.items()} for k, d in rf.items()}, 'tied'
+                if bs and abs((tot + adj) * sc - bs) <= max(2e6, abs(bs) * 2e-4): SCALE = sc
+                if SCALE: return {k: {m: v * sc for m, v in d.items()} for k, d in rf.items()}, 'tied'
     rf, tot = cand[0]
     if bs:  # the balance sheet may hold right-of-use assets or investment property in another way: accept the first table when it is within 12%
         for sc in (1, 1e3, 1e6):
@@ -213,6 +217,20 @@ def ppe_note(ts, basis, bs):
         return None, 'off'
     sc = 1e3 if tot < 3e9 else 1
     return {k: {m: v * sc for m, v in d.items()} for k, d in rf.items()}, 'first'
+
+def unpaid(ts, basis):
+    """Property, plant and equipment bought but not yet paid for, from the non-cash transactions of the cash flow note: (this period, the same period a year before), cumulative; None where the report has no such line."""
+    got = []
+    for t in ts:
+        if 'p' not in t['k'] or ('연결' in t['s']) != (basis == 'C') or not re.search(r'주석|현금흐름', t['s']): continue
+        for r in t['g']:
+            l = nz(r[0])
+            if '미지급' in l and re.search(r'유형자산|건설중', l) and '무형' not in l and '감소' not in l.replace('증가(감소)', '').replace('증감', ''):
+                vs = [v for v in (val(x) for x in r[1:]) if v is not None]
+                if len(set(vs)) == 1: vs = vs[:1]   # the same figure printed in two columns
+                got += vs[:2 - len(got)]
+        if len(got) >= 2: break
+    return (got + [None, None])[:2]
 
 # ---------- reading: statements (capex paid, balance sheet) ----------
 def stmt(rows):
@@ -375,15 +393,20 @@ def build(name, code, cache, cfs_rows):
             rf, how = ppe_note(cache['docs'].get(have[j][0]) or [], basis, sm.get('ppe'))
             if how in ('off', 'none') and sm.get('ppe'): checks.append([basis, j, 'no movement table read' if how == 'none' else 'the movement table does not match the balance sheet'])
             d = {'capex': sm.get('capex'), 'intang': sm.get('intang'), 'sale': sm.get('sale'), 'bs': sm.get('ppe')}
+            up = unpaid(cache['docs'].get(have[j][0]) or [], basis)
+            if up[0] is not None and SCALE: d['unpaid'] = abs(up[0]) * SCALE   # the notes of one report share a unit
             if rf:
                 parts = [k for k in rf if k not in ('tot', 'rou')]
                 d['add'] = {k: rf[k].get('add', 0) for k in parts}; d['bal'] = {k: rf[k]['close'] for k in parts}
                 d['dep'] = {k: abs(rf[k].get('dep', 0)) for k in parts}; d['bc'] = {k: rf[k].get('bc', 0) for k in parts}
                 if not parts: d['add'], d['bal'], d['dep'], d['bc'], d['only_total'] = {'tot': rf['tot'].get('add', 0)}, {'tot': rf['tot']['close']}, {'tot': abs(rf['tot'].get('dep', 0))}, {'tot': rf['tot'].get('bc', 0)}, 1
                 for f in ('add', 'dep', 'bal'): d[f + 't'] = sum(d[f].values())
+                # reports print this line with or without brackets for the same thing: it is shown as a plus when more was booked than paid, as a minus when more was paid than booked
+                if d.get('unpaid') is not None and d.get('capex') is not None and d['addt'] < d['capex']: d['unpaid'] = -d['unpaid']
                 if 'cip' in rf: d['cipout'] = -rf['cip'].get('trans', 0)   # finished and moved to buildings, machinery and so on
                 if 'rou' in rf: d['rou'] = [rf['rou'].get('add', 0), rf['rou']['close']]
                 d['how'] = how
+            if not rf: d.pop('unpaid', None)
             ytd[j] = d
         out = {}
         for j in jobs:
@@ -399,7 +422,7 @@ def build(name, code, cache, cfs_rows):
                     return {c: bn(a.get(c, 0) - b.get(c, 0)) for c in {**b, **a}}
                 return bn(d[f] - (prev.get(f) or 0))
             def pack(fl):
-                o = {'capex': fl('capex'), 'intang': fl('intang'), 'sale': fl('sale'), 'add': fl('add'), 'dep': fl('dep'), 'bc': fl('bc'), 'cipout': fl('cipout'), 'addt': fl('addt'), 'dept': fl('dept'), 'balt': bn(d.get('balt')),
+                o = {'capex': fl('capex'), 'intang': fl('intang'), 'sale': fl('sale'), 'add': fl('add'), 'dep': fl('dep'), 'bc': fl('bc'), 'cipout': fl('cipout'), 'unpaid': fl('unpaid'), 'addt': fl('addt'), 'dept': fl('dept'), 'balt': bn(d.get('balt')),
                      'bal': {c: bn(v) for c, v in d['bal'].items()} if d.get('bal') else None, 'bs': bn(d.get('bs'))}
                 if d.get('rou'): o['rou'] = [None, bn(d['rou'][1])]
                 return {a: b for a, b in o.items() if b is not None}
