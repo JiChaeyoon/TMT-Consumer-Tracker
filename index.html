@@ -585,7 +585,7 @@ thead th,#isTable th:first-child,#raTable th:first-child,#mfCoTable th{backgroun
         <div class="bar"><div class="seg" data-s="odC"></div><div class="seg" data-s="odB"></div></div>
         <div class="bar"><div class="seg" data-s="odF"></div><div class="seg" data-s="odP"></div></div>
         <div class="ishead"><h2>Capacity, output and utilisation</h2><span class="sub" id="odD1" style="display:inline;margin:0"></span></div>
-        <div class="bar" style="margin-top:8px"><div class="seg" data-s="odS"></div></div>
+        <div class="bar" style="margin-top:8px"><div class="seg" data-s="odY"></div><div class="seg" data-s="odS"></div></div>
         <div class="legend" id="odL1"></div>
         <div class="fig" id="odFig1"><div class="tip"></div></div>
         <div class="ishead" style="margin-top:26px"><h2 id="odT2"></h2><span class="sub" style="display:inline;margin:0">KRW bn</span></div>
@@ -2413,6 +2413,7 @@ function renderOd(){
   if (!st.odF) st.odF = 'A';
   seg('odC', D.companies.map(c => [c.name, c.name])); seg('odB', [['C', 'Consolidated'], ['S', 'Parent (Korea)']]); seg('odF', [['Q', 'Quarterly'], ['A', 'Annual']]); seg('odP', [['3Y', '3Y'], ['5Y', '5Y'], ['10Y', '10Y'], ['All', 'All']]);
   seg('odK', [['add', 'Capex by asset type'], ['bal', 'PPE by asset type']]);
+  seg('odY', [['q', 'Quarter alone'], ['y', 'Year to date']]); document.querySelector('.seg[data-s="odY"]').hidden = st.odF === 'A';
   const co = D.companies.find(c => c.name === st.odC), B = st.odB, A = st.odF === 'A', P = co.ppe[B];
   const nP = {'3Y': 3, '5Y': 5, '10Y': 10, All: 99}[st.odP] * (A ? 1 : 4);
   const all = [...new Set([...Object.keys(co.cap), ...Object.keys(P)])].filter(p => A ? p.endsWith('FY') : /Q\d$/.test(p)).sort().slice(-nP), labs = all.map(isLab), last = all[all.length - 1];
@@ -2420,13 +2421,22 @@ function renderOd(){
   const sites = co.sites.filter(x => (B === 'C' || x[2]) && all.some(p => capAt(p)[x[0]]));
   seg('odS', B === 'C' && sites.length > 1 ? [['tot', 'All sites'], ...sites.map(x => [x[0], x[1]])] : sites.map(x => [x[0], x[1]]));
   const part = p => A || p.endsWith('Q4') || !co.annual_cap[p.slice(0, 4)] ? 1 : +p.slice(5) / 4; // a company that prints the full-year capacity in quarterly reports: the share of the year passed
-  const cv = (p, k, i) => { const d = capAt(p); if (k !== 'tot') return d[k] ? d[k][i] ?? null : null; const v = sites.map(x => d[x[0]] ? d[x[0]][i] : null).filter(x => x !== null && x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
-  const util = (p, k) => { const c = cv(p, k, 0), o = cv(p, k, 1); return c && o !== null ? o / (c * part(p)) * 100 : null; };
+  // Reports give capacity and output from January to the quarter's end. Quarter alone = that figure minus the one of the quarter before; a company that prints the full-year capacity in every report: a quarter of it.
+  const QA = !A && st.odY !== 'y';
+  const one = (p, e, i) => {
+    const d = capAt(p)[e], v = d ? d[i] ?? null : null; if (!QA || v === null) return i === 2 && QA ? null : v;
+    if (i === 0 && co.annual_cap[p.slice(0, 4)]) return v / 4;
+    if (p.endsWith('Q1')) return v;
+    const b = (co.cap[p.slice(0, 5) + (+p.slice(5) - 1)] || {})[e], w = b ? b[i] ?? null : null;
+    return w === null || v - w < 0 ? null : v - w;
+  };
+  const cv = (p, k, i) => { if (k !== 'tot') return one(p, k, i); const on = sites.filter(x => one(p, x[0], 0) !== null && one(p, x[0], 1) !== null); return on.length ? on.reduce((a, x) => a + one(p, x[0], i), 0) : null; };
+  const util = (p, k) => { const c = cv(p, k, 0), o = cv(p, k, 1); return c && o !== null ? o / (c * (QA ? 1 : part(p))) * 100 : null; };
   const f0 = v => v === null || v === undefined || !isFinite(v) ? '' : Math.round(v).toLocaleString('en-US'), f1 = v => v === null || v === undefined || !isFinite(v) ? '' : isNum(v);
   $('isStat').innerHTML = `<span>Last updated ${kstUtc(new Date(D.updated))}</span><span>Data to <b>${esc(isLab(Object.keys(P).filter(p => /Q\d$/.test(p)).sort().pop() || last || ''))}</b></span><span>${B === 'C' ? 'Consolidated' : 'Parent (separate statements)'}</span>`;
   // chart 1: capacity and output side by side, utilisation as a line
-  const S = st.odS, sName = S === 'tot' ? 'All sites' : (sites.find(x => x[0] === S) || [0, ''])[1], cum = A ? '' : ', January to quarter end';
-  const c1 = all.map(p => { const c = cv(p, S, 0); return c === null ? null : c * part(p) / 1000; }), o1 = all.map(p => { const o = cv(p, S, 1); return o === null ? null : o / 1000; }), u1 = all.map(p => util(p, S));
+  const S = st.odS, sName = S === 'tot' ? 'All sites' : (sites.find(x => x[0] === S) || [0, ''])[1], cum = A || QA ? '' : ', January to quarter end';
+  const c1 = all.map(p => { const c = cv(p, S, 0); return c === null ? null : c * (QA ? 1 : part(p)) / 1000; }), o1 = all.map(p => { const o = cv(p, S, 1); return o === null ? null : o / 1000; }), u1 = all.map(p => util(p, S));
   $('odD1').textContent = `${sName}, mn pieces${cum}`;
   $('odL1').innerHTML = `<span><i style="background:var(--c2)"></i>Capacity</span><span><i style="background:var(--c1)"></i>Output</span><span><i class="ln" style="background:var(--yoy)"></i>Implied utilisation (output ÷ capacity)</span>`;
   if (!all.length || c1.every(v => v === null)) noData('odFig1', 'No capacity figures for this choice.');
@@ -2445,7 +2455,7 @@ function renderOd(){
   const cats = D.cats.filter(c => c[0] !== 'tot' && c[0] !== 'rou' && all.some(p => ['add', 'bal'].some(f => (P[p] || {})[f] && c[0] in P[p][f])));
   const fl = (f, k) => p => { const d = (P[p] || {})[f]; return d && k in d ? d[k] : null; };
   const capRows = (i, fmt) => [...sites.map(x => ({l: x[1], v: p => cv(p, x[0], i), d: fmt})), ...(sites.length > 1 && i < 2 ? [{l: 'Total', v: p => cv(p, 'tot', i), d: fmt, b: 1}] : [])];
-  const ytd = A ? '' : ', January to quarter end';
+  const ytd = A || QA ? '' : ', January to quarter end';
   const rows = [
     {g: `Capacity, thousand pieces${ytd}`}, ...capRows(0, 0),
     {g: `Output, thousand pieces${ytd}`}, ...capRows(1, 0),
@@ -2465,7 +2475,8 @@ function renderOd(){
   grids.od = {src: 'DART (FSS)', file: `DART_ODM_${co.name}_${B === 'C' ? 'consolidated' : 'parent'}_${A ? 'annual' : 'quarterly'}${span(labs)}`, head: [co.name, ...labs],
     rows: keep.map(r => r.g ? [r.g] : [r.l, ...all.map(p => { const x = r.v(p); return x === null || x === undefined || !isFinite(x) ? null : {v: x, d: r.d}; })])};
   $('odNote').textContent = 'Cosmetics plants only. Implied utilisation = output ÷ capacity of the same period. '
-    + (co.name === 'Cosmax' ? 'Cosmax prints its full-year capacity in every report, so a quarter sets output against the part of the year that has passed. ' : '')
+    + (A ? '' : 'Reports give capacity and output from January to the quarter end; a quarter alone = that figure minus the one before. ')
+    + (co.name === 'Cosmax' && !A ? 'Cosmax prints its full-year capacity in every report, so a quarter counts a quarter of it. ' : '')
     + 'Capex and additions in a quarter = the cumulative figure minus the one before. Additions and PPE by asset type come from the PPE note of each report.';
 }
 function renderRa(){
